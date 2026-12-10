@@ -321,26 +321,6 @@ body::after {
 .cross-l { display: block; width: fit-content; margin-left: 11vw; will-change: transform; }
 .cross-l + .cross-l { margin-left: calc(11vw + 1.1em); }
 
-/* Inline frames: crops of the product, in the shape of the motif. */
-.thumb {
-  position: relative;
-  display: inline-block;
-  width: 1.5em;
-  height: 0.85em;
-  margin: 0 0.12em;
-  vertical-align: -0.1em;
-  background: var(--night);
-}
-.thumb i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--yellow); }
-.t-low i { width: 14%; }
-.t-over i { width: 100%; }
-.t-over b { position: absolute; right: -0.22em; top: -0.2em; width: 0.42em; height: 0.42em; background: var(--yellow); }
-.t-plans { display: inline-flex; align-items: flex-end; gap: 0.1em; padding: 0.1em; }
-.t-plans i { position: static; flex: 1; background: var(--bone); }
-.t-plans i:nth-child(1) { height: 38%; }
-.t-plans i:nth-child(2) { height: 66%; }
-.t-plans i:nth-child(3) { height: 100%; }
-
 /* ---------- The line opens, inside out ---------- */
 
 .open { position: relative; height: 230svh; }
