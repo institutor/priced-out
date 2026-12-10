@@ -4,8 +4,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = fileURLToPath(new URL("../site/", import.meta.url));
-const port = Number(process.env.PORT ?? 4173);
+// Optional arguments: the folder to serve (default "site") and the port.
+const folder = process.argv[2] ?? "site";
+const root = fileURLToPath(new URL(`../${folder}/`, import.meta.url));
+const port = Number(process.argv[3] ?? process.env.PORT ?? 4173);
 const types = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -41,4 +43,4 @@ http
       response.end(data);
     });
   })
-  .listen(port, () => console.log(`Priced Out is running at http://localhost:${port}`));
+  .listen(port, () => console.log(`${folder}/ is running at http://localhost:${port}`));

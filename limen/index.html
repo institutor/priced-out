@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Limen: every price draws a line</title>
+  <meta name="description" content="Limen shows a company which customers each plan leaves on the wrong side of the line, then offers them a plan that fits.">
+  <meta name="theme-color" content="#171d06">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/limen.css">
+</head>
+<body>
+
+  <!-- About one second: three fields rise from the bottom, one after another. -->
+  <div class="loader" aria-hidden="true">
+    <div class="pane pane-0"><span>Limen</span><svg viewBox="0 0 600 24" preserveAspectRatio="none"><path pathLength="1" d="M5,13 C70,7 130,18 210,11 S330,6 410,14 S540,9 595,12"/></svg></div>
+    <div class="pane pane-1"><span>Limen</span><svg viewBox="0 0 600 24" preserveAspectRatio="none"><path pathLength="1" d="M5,13 C70,7 130,18 210,11 S330,6 410,14 S540,9 595,12"/></svg></div>
+    <div class="pane pane-2"><span>Limen</span><svg viewBox="0 0 600 24" preserveAspectRatio="none"><path pathLength="1" d="M5,13 C70,7 130,18 210,11 S330,6 410,14 S540,9 595,12"/></svg></div>
+    <div class="pane pane-3"></div>
+  </div>
+
+  <div class="bars" aria-hidden="true"><i></i><i></i></div>
+
+  <main id="top">
+
+    <!-- Hero: the line, stacked. Each band is a section of the page. -->
+    <section class="hero">
+      <header class="top">
+        <a class="mark" href="#top">Limen</a>
+        <a class="top-link" href="#line">Move the price</a>
+      </header>
+
+      <div class="hero-copy" data-lift="0.22">
+        <h1 class="title display">
+          <span class="ln wipe rv">Every price</span>
+          <span class="ln wipe rv" style="--d:.12s">draws a line.</span>
+        </h1>
+        <p class="hero-lead rise rv" style="--d:.5s">Limen shows a company which customers each plan leaves on the wrong side of it, then offers them a plan that fits.</p>
+      </div>
+
+      <nav class="stack" aria-label="Sections of this page">
+        <div class="folder" style="--k:0" data-lift="0.13">
+          <a class="sheet" href="#ask" style="--c:var(--moss);--ink:var(--bone);--pen:var(--bone);--tx:66%;--d:.34s">
+            <span class="tab">Your price</span>
+            <svg class="hd ppl rv" data-draw="row" data-n="3" data-seed="11" style="--px:14%" aria-hidden="true"></svg>
+          </a>
+        </div>
+        <div class="folder" style="--k:1" data-lift="0.09">
+          <a class="sheet" href="#more" style="--c:var(--bone-2);--ink:var(--night);--pen:var(--bone);--tx:38%;--d:.26s">
+            <span class="tab">A chatbot reads once</span>
+            <svg class="hd ppl rv" data-draw="row" data-n="2" data-seed="23" style="--px:78%" aria-hidden="true"></svg>
+          </a>
+        </div>
+        <div class="folder" style="--k:2" data-lift="0.055">
+          <a class="sheet" href="#line" style="--c:var(--yellow);--ink:var(--night);--pen:var(--night);--tx:72%;--d:.18s">
+            <span class="tab">Move the price</span>
+            <svg class="hd ppl rv" data-draw="row" data-n="5" data-seed="31" style="--px:8%" aria-hidden="true"></svg>
+          </a>
+        </div>
+        <div class="folder" style="--k:3" data-lift="0.025">
+          <a class="sheet" href="#how" style="--c:var(--bone);--ink:var(--night);--pen:var(--night);--tx:20%;--d:.1s">
+            <span class="tab">How it works</span>
+            <svg class="hd ppl rv" data-draw="row" data-n="4" data-seed="47" style="--px:56%" aria-hidden="true"></svg>
+          </a>
+        </div>
+        <div class="folder front" style="--k:4">
+          <div class="sheet" style="--c:var(--olive);--ink:var(--bone);--pen:var(--night);--tx:5%;--d:.02s">
+            <a class="tab" href="#fit">Who a plan leaves out</a>
+            <svg class="hd ppl rv" data-draw="row" data-n="2" data-seed="59" style="--px:84%" aria-hidden="true"></svg>
+            <svg class="hd walker rv" data-draw="walker" data-seed="5" viewBox="0 0 30 46" aria-hidden="true"></svg>
+            <a class="btn" href="#line">Move the price</a>
+          </div>
+        </div>
+      </nav>
+    </section>
+
+    <!-- The problem. -->
+    <section class="fit" id="fit">
+      <div class="fit-grid">
+        <h2 class="head strips rv">
+          <span class="strip">Some pay for too much.</span>
+          <span class="strip from-r">Some have outgrown it.</span>
+        </h2>
+        <p class="statement rise rv">On every plan <span class="thumb t-plans" data-ui aria-hidden="true"><i></i><i></i><i></i></span> some customers <span class="thumb t-low" data-ui aria-hidden="true"><i></i></span> pay for more than they use and quietly cancel. Others <span class="thumb t-over" data-ui aria-hidden="true"><i></i><b></b></span> cost more to serve than they pay.</p>
+        <div class="fit-draw" aria-hidden="true">
+          <div data-shift data-x="-70" data-y="40" data-r="-3"><svg class="hd rv" data-draw="light" data-seed="3" viewBox="0 0 320 250"></svg></div>
+          <div data-shift data-x="90" data-y="-60" data-r="4"><svg class="hd rv" data-draw="heavy" data-seed="8" viewBox="0 0 320 250"></svg></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- The line opens from the middle of the screen, outwards. -->
+    <section class="open open-y" data-open aria-label="Limen finds both">
+      <div class="open-pin">
+        <div class="open-a"><p class="display">Neither one tells you.</p></div>
+        <div class="open-b"><h2 class="display">Limen finds both.</h2></div>
+        <svg class="hd edge edge-1" data-draw="edge" data-seed="2" viewBox="0 0 1200 16" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <svg class="hd edge edge-2" data-draw="edge" data-seed="6" viewBox="0 0 1200 16" preserveAspectRatio="none" aria-hidden="true"></svg>
+      </div>
+    </section>
+
+    <!-- How it works: the stages as one bar, sized by how long each takes. -->
+    <section class="how" id="how">
+      <h2 class="display wipe rv">One click a month</h2>
+      <div class="bar-shift" data-shift data-x="46">
+        <div class="bar rv" data-ui>
+          <div class="stage" style="--g:1;--c:var(--yellow);--ink:var(--night);--i:0">
+            <svg class="hd rv" data-draw="reader" data-seed="4" viewBox="0 0 120 70" aria-hidden="true"></svg>
+            <div class="block">A few minutes</div>
+          </div>
+          <div class="stage" style="--g:2;--c:var(--moss);--ink:var(--bone);--i:1">
+            <svg class="hd rv" data-draw="click" data-seed="9" viewBox="0 0 120 70" aria-hidden="true"></svg>
+            <div class="block">One click</div>
+          </div>
+          <div class="stage" style="--g:3;--c:var(--olive);--ink:var(--bone);--i:2">
+            <svg class="hd rv" data-draw="door" data-seed="14" viewBox="0 0 120 70" aria-hidden="true"></svg>
+            <div class="block">Thirty days</div>
+          </div>
+          <div class="stage" style="--g:5;--c:var(--night);--ink:var(--bone);--i:3">
+            <svg class="hd rv" data-draw="letter" data-seed="19" viewBox="0 0 120 70" aria-hidden="true"></svg>
+            <div class="block">Every month after</div>
+          </div>
+        </div>
+      </div>
+      <ol class="clauses rv" data-shift data-x="-30">
+        <li style="--g:1;--i:0"><span>First it reads your billing records and shows who each plan doesn&rsquo;t fit. This part is free.</span></li>
+        <li style="--g:2;--i:1"><span>Then, each month, it suggests offers. You approve the whole batch with one click.</span></li>
+        <li style="--g:3;--i:2"><span>Next each customer chooses. A lighter plan can be undone for thirty days.</span></li>
+        <li style="--g:5;--i:3"><span>After that the real bills score the forecast it sealed before any offer went out.</span></li>
+      </ol>
+    </section>
+
+    <!-- The line opens again, this time sideways. -->
+    <section class="open open-x" data-open aria-label="Now move the line">
+      <div class="open-pin">
+        <div class="open-a"><p class="display">Every price draws a line.</p></div>
+        <div class="open-b"><h2 class="display">Now move it.</h2></div>
+        <svg class="hd edge edge-1" data-draw="edge-v" data-seed="12" viewBox="0 0 16 1200" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <svg class="hd edge edge-2" data-draw="edge-v" data-seed="16" viewBox="0 0 16 1200" preserveAspectRatio="none" aria-hidden="true"></svg>
+      </div>
+    </section>
+
+    <!-- The live thing: drag the price and count who is left out. Sample data. -->
+    <section class="line" id="line">
+      <div class="plate-half">
+        <div class="plate rv" data-ui id="plate">
+          <svg class="hd crowd" id="crowd" viewBox="0 0 400 400" role="img" aria-label="A crowd of drawn people. Those standing below the price line are left out."></svg>
+          <div class="pline" id="pline">
+            <svg class="hd" data-draw="edge" data-seed="21" viewBox="0 0 1200 16" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <span class="ptag" id="ptag">$29</span>
+          </div>
+          <p class="plate-note">Sample data</p>
+        </div>
+        <label class="slider">
+          <span>Price each month</span>
+          <input type="range" id="price" min="4" max="60" step="1" value="29">
+        </label>
+      </div>
+
+      <div class="line-side">
+        <div class="tabs" role="group" aria-label="Who was asked">
+          <button type="button" class="tabbtn" data-group="cancelled" aria-pressed="true">Cancelled</button>
+          <button type="button" class="tabbtn" data-group="trial" aria-pressed="false">Trial ended</button>
+          <button type="button" class="tabbtn" data-group="both" aria-pressed="false">Both</button>
+        </div>
+
+        <div class="readout">
+          <h2 class="head" id="lineTitle" aria-live="polite">$29 leaves 19 out</h2>
+          <p class="line-sub" id="lineSub">5 stay. Together they would pay $145 a month.</p>
+          <p class="line-desc">These are invented people who cancelled or let a trial end. Each one said the most they would pay. Drag the line, or use the slider, and count who lands on the wrong side.</p>
+        </div>
+
+        <div class="cells">
+          <button type="button" class="cell cell-ink" id="best">Find the price that earns most</button>
+          <button type="button" class="cell" id="reset">Put it back at $29</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- A chatbot reads once: close-ups on a board. -->
+    <section class="more" id="more" data-gather="0.9">
+      <div class="board">
+        <div class="tile tile-head" style="--fx:-90;--fy:40;--fr:-2">
+          <h2 class="head wipe rv">A chatbot reads once</h2>
+          <p>Hand a chatbot a spreadsheet and it can read it one time. Limen keeps going. The figures in these tiles are samples.</p>
+        </div>
+
+        <div class="tile tile-a" style="--fx:60;--fy:-150;--fr:5">
+          <div class="ui ui-toggle" data-ui aria-hidden="true"><span class="tg"><i></i></span><b>Connected</b></div>
+          <div class="cap"><h3>It stays connected</h3><p>It reads the new bills every week.</p></div>
+        </div>
+
+        <div class="tile tile-b" style="--fx:220;--fy:-40;--fr:-7">
+          <div class="ui ui-key" data-ui aria-hidden="true">Approve</div>
+          <div class="cap"><h3>One click</h3><p>Nothing changes until you approve.</p></div>
+        </div>
+
+        <div class="tile tile-d" style="--fx:260;--fy:70;--fr:6">
+          <div class="ui ui-discs" data-ui aria-hidden="true"><i>AK</i><i>RM</i><i>JT</i></div>
+          <div class="cap"><h3>A group left alone</h3><p>Some get no offer, to compare against.</p></div>
+        </div>
+
+        <div class="tile tile-c" style="--fx:-240;--fy:90;--fr:-4">
+          <svg class="hd rv" data-draw="letter-big" data-seed="27" viewBox="0 0 360 240" aria-hidden="true"></svg>
+          <div class="ui ui-seal" data-ui aria-hidden="true"><span>Sealed 3 March</span><b>41</b><em>forecast to stay</em><b>38</b><em>stayed, by the bills</em></div>
+          <div class="cap"><h3>A sealed forecast</h3><p>It writes down what it expects before any offer goes out. Later the real bills score it, and the dated record stays.</p></div>
+        </div>
+
+        <div class="tile tile-e" style="--fx:-40;--fy:200;--fr:3">
+          <div class="ui ui-status" data-ui aria-hidden="true"><span>Accepted</span><span>Kept my plan</span></div>
+          <div class="cap"><h3>Their choice</h3><p>Each customer takes the offer or keeps the plan they have.</p></div>
+        </div>
+
+        <div class="tile tile-f" style="--fx:200;--fy:170;--fr:-5">
+          <div class="ui ui-fig" data-ui aria-hidden="true">30</div>
+          <svg class="hd rv" data-draw="undo" data-seed="33" viewBox="0 0 120 120" aria-hidden="true"></svg>
+          <div class="cap"><h3>Thirty days to undo</h3><p>A lighter plan can be switched back.</p></div>
+        </div>
+
+        <div class="tile tile-g" style="--fx:-200;--fy:210;--fr:4">
+          <div class="ui ui-field" data-ui aria-hidden="true">Why did you leave?<i></i></div>
+          <div class="cap"><h3>A few interviews</h3><p>An AI agent asks a small sample of customers why.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- The closing sentence has a gap in it, and the gap is the form. -->
+    <section class="ask" id="ask">
+      <form class="ask-form" id="askForm" action="#line">
+        <h2 class="display wipe rv">Set my price at <span class="blank"><input id="askPrice" type="text" inputmode="numeric" autocomplete="off" aria-label="Your monthly price in dollars" placeholder="$29" maxlength="4"><svg class="hd rv" data-draw="ring" data-seed="38" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"></svg></span><br>and <button type="submit" class="ask-btn">show me.</button></h2>
+        <p class="ask-note rise rv">It takes you back to the sample crowd with your price on the line. Nothing is sent anywhere.</p>
+      </form>
+    </section>
+  </main>
+
+  <!-- The mark, built large. -->
+  <footer class="foot" data-gather="0.8">
+    <div class="built" role="img" aria-label="Limen">
+      <span style="--h:74%;--c:var(--olive);--w:1;--cut:70%">L</span>
+      <span style="--h:100%;--c:var(--yellow);--w:.56;--cut:96%"><svg class="hd ppl rv" data-draw="row" data-n="1" data-seed="71" style="--px:20%" aria-hidden="true"></svg>I</span>
+      <span style="--h:62%;--c:var(--moss);--w:1.42;--cut:40%">M</span>
+      <span style="--h:88%;--c:var(--bone);--w:1;--cut:85%"><svg class="hd ppl rv" data-draw="row" data-n="2" data-seed="83" style="--px:30%" aria-hidden="true"></svg>E</span>
+      <span style="--h:70%;--c:var(--bone-2);--w:1.16;--cut:60%">N</span>
+    </div>
+    <div class="foot-cols">
+      <ul>
+        <li><a href="#fit">Who a plan leaves out</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#line">Move the price</a></li>
+      </ul>
+      <ul>
+        <li><a href="#more">A chatbot reads once</a></li>
+        <li><a href="#ask">Your price</a></li>
+        <li><a href="https://institutor.github.io/priced-out/">Priced Out, where it started</a></li>
+      </ul>
+      <p>Limen is an early prototype. Every person and figure on this page is sample data, and the page sends nothing anywhere.</p>
+    </div>
+    <div class="foot-last">
+      <p>2026 Limen</p>
+      <a class="btn btn-small" href="#top">Back to the top</a>
+    </div>
+  </footer>
+
+  <script src="js/limen.js"></script>
+</body>
+</html>

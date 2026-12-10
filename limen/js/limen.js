@@ -1,0 +1,576 @@
+/* Limen: the pen that draws the people, the hand-off from the loader,
+   the scroll engine, and the price line. No libraries. */
+(() => {
+  "use strict";
+
+  const root = document.documentElement;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const NS = "http://www.w3.org/2000/svg";
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+  /* ------------------------------------------------------------------
+     The pen. Every line wobbles a little, and every drawing is made
+     three times with a different wobble, so it boils like hand animation.
+     ------------------------------------------------------------------ */
+
+  function rng(seed) {
+    let s = (seed >>> 0) || 1;
+    return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
+  }
+
+  // A smooth curve through points (Catmull-Rom turned into cubic curves).
+  function curve(pts) {
+    const f = (n) => n.toFixed(1);
+    let d = `M${f(pts[0][0])},${f(pts[0][1])}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(i - 1, 0)];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const p3 = pts[Math.min(i + 2, pts.length - 1)];
+      d += ` C${f(p1[0] + (p2[0] - p0[0]) / 6)},${f(p1[1] + (p2[1] - p0[1]) / 6)}`;
+      d += ` ${f(p2[0] - (p3[0] - p1[0]) / 6)},${f(p2[1] - (p3[1] - p1[1]) / 6)}`;
+      d += ` ${f(p2[0])},${f(p2[1])}`;
+    }
+    return d;
+  }
+
+  function makePen(seed) {
+    const r = rng(seed);
+    const j = (a) => (r() - 0.5) * 2 * a;
+    const pen = {
+      line(x1, y1, x2, y2, wobble) {
+        const len = Math.hypot(x2 - x1, y2 - y1);
+        const n = Math.max(2, Math.round(len / 46) + 1);
+        const wob = wobble ?? Math.min(2.2, len * 0.06);
+        const pts = [];
+        for (let i = 0; i <= n; i++) {
+          const t = i / n;
+          const edge = i === 0 || i === n ? 0.5 : 1;
+          pts.push([x1 + (x2 - x1) * t + j(wob * edge), y1 + (y2 - y1) * t + j(wob * edge)]);
+        }
+        return curve(pts);
+      },
+      // A closed shape drawn the way a hand does it: not quite round, and past its own start.
+      loop(cx, cy, rx, ry) {
+        const n = 8;
+        const start = r() * Math.PI * 2;
+        const pts = [];
+        for (let i = 0; i <= n + 1; i++) {
+          const a = start + (i / n) * Math.PI * 2;
+          const k = 1 + j(0.07);
+          pts.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]);
+        }
+        return curve(pts);
+      },
+      box(x, y, w, h) {
+        return [
+          pen.line(x - 1.5, y, x + w + 2, y),
+          pen.line(x + w, y - 1.5, x + w, y + h + 2),
+          pen.line(x + w + 1.5, y + h, x - 2, y + h),
+          pen.line(x, y + h + 1.5, x, y - 2),
+        ];
+      },
+      // Diagonal shading inside a rectangle.
+      hatch(x, y, w, h, gap = 9) {
+        const out = [];
+        for (let t = gap; t < w + h; t += gap) {
+          out.push({
+            d: pen.line(x + Math.max(0, t - h), y + Math.min(t, h), x + Math.min(t, w), y + Math.max(0, t - w)),
+            h: true,
+          });
+        }
+        return out;
+      },
+      mark(strokes) {
+        return strokes.flat(Infinity).map((d) => ({ d, h: true }));
+      },
+    };
+    return pen;
+  }
+
+  // One person, feet at (x, y). About 30 units tall when s is 1.
+  function person(pen, x, y, s = 1, pose = "stand") {
+    const out = pose === "out";
+    const lean = out ? 2.4 * s : 0;
+    const hip = [x, y - 12 * s];
+    const neck = [x + lean, y - 23 * s];
+    const sh = [x + lean * 0.8, y - 21 * s];
+    const head = [neck[0] + (out ? 2 * s : 0), neck[1] - 5.2 * s + (out ? 1.6 * s : 0)];
+
+    let lf = [x - 3.4 * s, y];
+    let rf = [x + 3.4 * s, y];
+    let la = [x - 5.6 * s, y - 13 * s];
+    let ra = [x + 5.6 * s, y - 13 * s];
+    if (pose === "up") { la = [x - 6.4 * s, y - 28 * s]; ra = [x + 6.4 * s, y - 28 * s]; }
+    if (out) { la = [x - 1.5 * s, y - 10.5 * s]; ra = [x + 4.6 * s, y - 11 * s]; }
+    if (pose === "walk1") { lf = [x - 5.6 * s, y]; rf = [x + 5.6 * s, y]; la = [x + 5 * s, y - 14 * s]; ra = [x - 5 * s, y - 14 * s]; }
+    if (pose === "walk2") { lf = [x - 1.2 * s, y]; rf = [x + 1.6 * s, y]; la = [x - 2 * s, y - 12.5 * s]; ra = [x + 2 * s, y - 12.5 * s]; }
+
+    return [
+      pen.loop(head[0], head[1], 4.6 * s, 4.9 * s),
+      pen.line(neck[0], neck[1], hip[0], hip[1]),
+      pen.line(hip[0], hip[1], lf[0], lf[1]),
+      pen.line(hip[0], hip[1], rf[0], rf[1]),
+      pen.line(sh[0], sh[1], la[0], la[1]),
+      pen.line(sh[0], sh[1], ra[0], ra[1]),
+    ];
+  }
+
+  function envelope(pen, x, y, w, h) {
+    return [
+      pen.box(x, y, w, h),
+      pen.line(x, y, x + w / 2, y + h * 0.56),
+      pen.line(x + w, y, x + w / 2, y + h * 0.56),
+    ];
+  }
+
+  const drawings = {
+    // A few people in a row, standing on whatever is below them.
+    row(pen, o) {
+      const lay = rng(o.seed + 5);
+      const out = [];
+      for (let i = 0; i < o.n; i++) {
+        const x = 14 + i * 28 + (lay() - 0.5) * 8;
+        const s = 1.05 + lay() * 0.32;
+        out.push(person(pen, x, 44, s, lay() > 0.72 ? "up" : "stand"));
+      }
+      return out;
+    },
+    walker(pen, o, f) {
+      return person(pen, 15, 44, 1.2, f % 2 === 0 ? "walk1" : "walk2");
+    },
+    // A big plan with a little use at the bottom of it.
+    light(pen) {
+      return [
+        pen.line(8, 226, 312, 226),
+        pen.box(34, 28, 176, 198),
+        pen.hatch(38, 198, 168, 26, 8),
+        person(pen, 262, 226, 2.3, "stand"),
+      ];
+    },
+    // A small plan with far more use than it holds.
+    heavy(pen) {
+      return [
+        pen.line(8, 226, 312, 226),
+        pen.box(128, 124, 118, 102),
+        pen.hatch(132, 128, 110, 96, 9),
+        pen.box(140, 72, 74, 52),
+        pen.hatch(144, 76, 66, 46, 9),
+        pen.box(188, 30, 58, 42),
+        pen.hatch(192, 34, 50, 36, 9),
+        person(pen, 66, 226, 2.3, "up"),
+      ];
+    },
+    reader(pen) {
+      return [
+        person(pen, 24, 68, 1.6, "stand"),
+        pen.loop(54, 36, 11, 11),
+        pen.line(46, 44, 34, 48),
+        pen.box(78, 26, 28, 42),
+        pen.mark([pen.line(84, 36, 100, 36), pen.line(84, 45, 100, 45), pen.line(84, 54, 95, 54)]),
+      ];
+    },
+    click(pen) {
+      const p = [[0, 0], [0, 30], [8, 23], [13, 35], [18, 33], [13, 21], [23, 21], [0, 0]].map(([x, y]) => [x + 34, y + 30]);
+      const arrow = p.slice(1).map((q, i) => pen.line(p[i][0], p[i][1], q[0], q[1]));
+      return [
+        arrow,
+        pen.mark([pen.line(27, 24, 20, 17), pen.line(34, 21, 34, 11), pen.line(41, 24, 48, 17)]),
+        pen.box(74, 14, 36, 12),
+        pen.box(74, 32, 36, 12),
+        pen.box(74, 50, 36, 12),
+      ];
+    },
+    door(pen) {
+      return [
+        person(pen, 24, 68, 1.5, "walk1"),
+        pen.line(52, 68, 52, 14),
+        pen.line(52, 14, 82, 14),
+        pen.line(82, 14, 82, 68),
+        pen.line(82, 14, 97, 20),
+        pen.line(97, 20, 97, 71),
+        pen.line(97, 71, 82, 68),
+        pen.mark([pen.loop(92, 45, 1.8, 1.8)]),
+        person(pen, 112, 68, 1.35, "stand"),
+      ];
+    },
+    letter(pen) {
+      return [
+        envelope(pen, 16, 26, 62, 42),
+        pen.loop(47, 50, 6, 6),
+        pen.mark([pen.line(88, 44, 95, 52), pen.line(95, 52, 110, 30)]),
+      ];
+    },
+    "letter-big"(pen) {
+      return [
+        envelope(pen, 30, 36, 300, 184),
+        pen.loop(180, 139, 22, 22),
+        pen.mark([pen.loop(180, 139, 13, 13), pen.line(172, 139, 178, 146), pen.line(178, 146, 190, 131)]),
+        pen.box(262, 52, 48, 34),
+      ];
+    },
+    undo(pen) {
+      const pts = [];
+      for (let a = 40; a <= 320; a += 28) {
+        const t = (a * Math.PI) / 180;
+        pts.push([60 + Math.cos(t) * 42, 62 - Math.sin(t) * 42]);
+      }
+      const [tx, ty] = pts[0];
+      return [curve(pts), pen.line(tx, ty, tx - 16, ty - 3), pen.line(tx, ty, tx + 2, ty + 17)];
+    },
+    edge(pen) {
+      return [pen.line(-10, 8, 1210, 8, 3), pen.line(-10, 10, 1210, 6, 3)];
+    },
+    "edge-v"(pen) {
+      return [pen.line(8, -10, 8, 1210, 3), pen.line(10, -10, 6, 1210, 3)];
+    },
+    ring(pen) {
+      return [pen.loop(100, 50, 93, 41), pen.loop(100, 51, 96, 44)];
+    },
+  };
+
+  function make(tag, attrs = {}) {
+    const el = document.createElementNS(NS, tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+
+  function frame(fn, seed, f, o) {
+    const g = make("g", { class: `fr fr${f}` });
+    const strokes = [fn(makePen(seed * 131 + f * 977), o, f)].flat(Infinity);
+    strokes.forEach((s, i) => {
+      const p = make("path", { d: typeof s === "string" ? s : s.d, pathLength: 1 });
+      if (s.h) p.setAttribute("class", "h");
+      p.style.setProperty("--i", i);
+      g.appendChild(p);
+    });
+    return g;
+  }
+
+  function render(svg) {
+    const name = svg.dataset.draw;
+    const fn = drawings[name];
+    if (!fn) return;
+    const seed = +svg.dataset.seed || 1;
+    const o = { n: +svg.dataset.n || 1, seed };
+    const frames = name === "walker" ? 4 : 3;
+    if (frames === 4) svg.classList.add("four");
+    if (name === "row") svg.setAttribute("viewBox", `0 0 ${o.n * 28} 46`);
+    svg.textContent = "";
+    for (let f = 0; f < frames; f++) svg.appendChild(frame(fn, seed, f, o));
+  }
+
+  /* ------------------------------------------------------------------
+     Words. Each word of a sliding headline gets its own span.
+     ------------------------------------------------------------------ */
+
+  function split(el) {
+    let i = 0;
+    const wrap = () => {
+      const w = document.createElement("span");
+      w.className = "w";
+      w.style.setProperty("--i", i++);
+      return w;
+    };
+    for (const node of [...el.childNodes]) {
+      if (node.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        for (const part of node.textContent.split(/(\s+)/)) {
+          if (!part) continue;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(" ")); continue; }
+          const w = wrap();
+          w.textContent = part;
+          frag.appendChild(w);
+        }
+        node.replaceWith(frag);
+      } else if (node.nodeType === 1 && node.tagName !== "BR") {
+        const w = wrap();
+        node.replaceWith(w);
+        w.appendChild(node);
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     The price line. Sample data: the most each invented person said
+     they would pay each month.
+     ------------------------------------------------------------------ */
+
+  const DATA = {
+    cancelled: [8, 10, 12, 12, 14, 15, 15, 16, 18, 18, 19, 20, 20, 22, 22, 24, 25, 25, 28, 30, 32, 35, 40, 48],
+    trial: [0, 0, 4, 5, 5, 6, 8, 8, 9, 10, 10, 10, 12, 12, 12, 14, 15, 15, 16, 18, 20, 20, 24, 30],
+  };
+  DATA.both = [...DATA.cancelled, ...DATA.trial];
+
+  const P_MIN = 4;
+  const P_MAX = 60;
+  const P_START = 29;
+  const yOf = (dollars) => (360 - (clamp(dollars, 0, 60) / 60) * 320) / 400;
+
+  const price = { now: P_START, group: "cancelled", figs: [], raf: 0 };
+  const ui = {
+    plate: $("#plate"),
+    crowd: $("#crowd"),
+    pline: $("#pline"),
+    ptag: $("#ptag"),
+    range: $("#price"),
+    title: $("#lineTitle"),
+    sub: $("#lineSub"),
+  };
+
+  function buildCrowd() {
+    const values = DATA[price.group];
+    const n = values.length;
+    const s = n > 30 ? 0.62 : 0.84;
+    const lay = rng(77 + n);
+    const slots = values.map((_, i) => i);
+    for (let i = n - 1; i > 0; i--) {
+      const k = Math.floor(lay() * (i + 1));
+      [slots[i], slots[k]] = [slots[k], slots[i]];
+    }
+    ui.crowd.textContent = "";
+    price.figs = values.map((w, i) => {
+      const x = 22 + (slots[i] + 0.5) * (356 / n) + (lay() - 0.5) * 4;
+      const y = yOf(w) * 400;
+      const cheer = lay() > 0.8 ? "up" : "stand";
+      const g = make("g", { class: "fig" });
+      const pin = make("g", { class: "p-in" });
+      const pout = make("g", { class: "p-out" });
+      for (let f = 0; f < 3; f++) {
+        pin.appendChild(frame((pen) => person(pen, x, y, s, cheer), 300 + i, f));
+        pout.appendChild(frame((pen) => person(pen, x, y, s, "out"), 700 + i, f));
+      }
+      g.append(pin, pout);
+      ui.crowd.appendChild(g);
+      return { g, w };
+    });
+  }
+
+  function setPrice(value) {
+    const p = Math.round(clamp(value, P_MIN, P_MAX));
+    price.now = p;
+    let stay = 0;
+    for (const fig of price.figs) {
+      const left = fig.w < p;
+      fig.g.classList.toggle("out", left);
+      if (!left) stay++;
+    }
+    const out = price.figs.length - stay;
+    ui.pline.style.setProperty("--y", yOf(p).toFixed(4));
+    ui.ptag.textContent = `$${p}`;
+    ui.range.value = p;
+    ui.range.setAttribute("aria-valuetext", `$${p} a month, ${out} left out`);
+    ui.title.textContent = `$${p} leaves ${out} out`;
+    if (stay === 0) ui.sub.textContent = "Nobody stays at this price.";
+    else if (stay === 1) ui.sub.textContent = `1 stays, and would pay $${p} a month.`;
+    else ui.sub.textContent = `${stay} stay. Together they would pay $${stay * p} a month.`;
+  }
+
+  function bestPrice() {
+    let best = P_MIN;
+    let most = -1;
+    for (let p = P_MIN; p <= P_MAX; p++) {
+      const earned = DATA[price.group].filter((w) => w >= p).length * p;
+      if (earned > most) { most = earned; best = p; }
+    }
+    return best;
+  }
+
+  function glideTo(target) {
+    cancelAnimationFrame(price.raf);
+    if (still) { setPrice(target); return; }
+    const from = price.now;
+    const t0 = performance.now();
+    const step = (now) => {
+      const t = clamp((now - t0) / 650);
+      const e = 1 - Math.pow(1 - t, 3);
+      setPrice(from + (target - from) * e);
+      if (t < 1) price.raf = requestAnimationFrame(step);
+    };
+    price.raf = requestAnimationFrame(step);
+  }
+
+  function wirePrice() {
+    if (!ui.plate) return;
+    buildCrowd();
+    setPrice(P_START);
+
+    const fromPointer = (e) => {
+      const box = ui.plate.getBoundingClientRect();
+      const frac = (e.clientY - box.top) / box.height;
+      cancelAnimationFrame(price.raf);
+      setPrice(((360 - frac * 400) / 320) * 60);
+    };
+    let dragging = false;
+    ui.plate.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "touch" && !e.target.closest(".pline")) return;
+      dragging = true;
+      ui.plate.setPointerCapture(e.pointerId);
+      fromPointer(e);
+    });
+    ui.plate.addEventListener("pointermove", (e) => { if (dragging) fromPointer(e); });
+    const drop = () => { dragging = false; };
+    ui.plate.addEventListener("pointerup", drop);
+    ui.plate.addEventListener("pointercancel", drop);
+
+    ui.range.addEventListener("input", () => { cancelAnimationFrame(price.raf); setPrice(+ui.range.value); });
+
+    $$(".tabbtn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        $$(".tabbtn").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        price.group = btn.dataset.group;
+        buildCrowd();
+        setPrice(price.now);
+      });
+    });
+
+    $("#best").addEventListener("click", () => glideTo(bestPrice()));
+    $("#reset").addEventListener("click", () => glideTo(P_START));
+
+    $("#askForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const typed = parseInt($("#askPrice").value.replace(/[^0-9]/g, ""), 10);
+      const target = Number.isNaN(typed) ? P_START : typed;
+      $("#line").scrollIntoView({ behavior: still ? "auto" : "smooth" });
+      setTimeout(() => glideTo(target), still ? 0 : 700);
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     Scroll. Three kinds of movement, all eased toward where the scroll
+     says they should be:
+       lift   moves up faster than the page while the hero is in view
+       shift  drifts and turns as its own middle crosses the screen
+       open   a pinned scene whose next field opens from the inside out
+       gather pieces that fly in from different sides and lock together
+     ------------------------------------------------------------------ */
+
+  const lifts = $$("[data-lift]").map((el) => ({ el, k: +el.dataset.lift, cur: 0 }));
+  const shifts = $$("[data-shift]").map((el) => ({
+    el, x: +el.dataset.x || 0, y: +el.dataset.y || 0, r: +el.dataset.r || 0, mid: 0, cur: null,
+  }));
+  const opens = $$("[data-open]").map((el) => ({ el, top: 0, h: 1 }));
+  const gathers = $$("[data-gather]").map((el) => ({ el, span: +el.dataset.gather || 1, top: 0 }));
+  const hero = $(".hero");
+
+  let vh = innerHeight;
+  let drift = 1;
+  let heroH = 0;
+  let running = false;
+
+  function measure() {
+    vh = innerHeight;
+    drift = clamp(innerWidth / 1300, 0.3, 1);
+    heroH = hero ? hero.offsetHeight : 0;
+    const sy = scrollY;
+    for (const s of shifts) {
+      s.el.style.transform = "";
+      const b = s.el.getBoundingClientRect();
+      s.mid = b.top + sy + b.height / 2;
+      s.cur = null;
+    }
+    for (const o of opens) {
+      const b = o.el.getBoundingClientRect();
+      o.top = b.top + sy;
+      o.h = b.height;
+    }
+    for (const g of gathers) g.top = g.el.getBoundingClientRect().top + sy;
+    kick();
+  }
+
+  function tick() {
+    const sy = scrollY;
+    let moving = false;
+
+    if (!still) {
+      for (const l of lifts) {
+        const want = Math.min(sy, heroH) * l.k;
+        l.cur += (want - l.cur) * 0.14;
+        if (Math.abs(want - l.cur) > 0.2) moving = true; else l.cur = want;
+        l.el.style.transform = `translate3d(0,${(-l.cur).toFixed(1)}px,0)`;
+      }
+      for (const s of shifts) {
+        const want = clamp((s.mid - (sy + vh / 2)) / vh, -1.1, 1.1);
+        if (s.cur === null) s.cur = want;
+        s.cur += (want - s.cur) * 0.1;
+        if (Math.abs(want - s.cur) > 0.002) moving = true; else s.cur = want;
+        s.el.style.transform =
+          `translate3d(${(s.x * drift * s.cur).toFixed(1)}px,${(s.y * s.cur).toFixed(1)}px,0) rotate(${(s.r * s.cur).toFixed(2)}deg)`;
+      }
+      for (const g of gathers) {
+        const t = clamp((sy + vh - g.top) / (vh * g.span));
+        g.el.style.setProperty("--t", (1 - Math.pow(1 - t, 3)).toFixed(4));
+      }
+    }
+
+    let pinned = false;
+    for (const o of opens) {
+      const p = clamp((sy - o.top) / Math.max(1, o.h - vh));
+      const eased = p * p * (3 - 2 * p);
+      o.el.style.setProperty("--p", eased.toFixed(4));
+      if (p > 0.01 && p < 0.99) pinned = true;
+    }
+    root.classList.toggle("pinned", pinned);
+
+    if (moving) requestAnimationFrame(tick); else running = false;
+  }
+
+  function kick() {
+    if (running) return;
+    running = true;
+    requestAnimationFrame(tick);
+  }
+
+  /* ------------------------------------------------------------------
+     Start.
+     ------------------------------------------------------------------ */
+
+  $$(".wipe, .strip").forEach(split);
+  $$("svg[data-draw]").forEach(render);
+  wirePrice();
+  root.classList.add("fx");
+
+  // Drawings boil only while they are on screen.
+  if (!still && "IntersectionObserver" in window) {
+    const boil = new IntersectionObserver((entries) => {
+      for (const e of entries) e.target.classList.toggle("live", e.isIntersecting);
+    });
+    $$(".hd").forEach((el) => boil.observe(el));
+  }
+
+  // Each part of a section arrives once, when it comes into view.
+  const arrive = "IntersectionObserver" in window
+    ? new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          e.target.classList.add("in");
+          arrive.unobserve(e.target);
+        }
+      }, { threshold: 0.2, rootMargin: "0px 0px -6% 0px" })
+    : null;
+
+  let started = false;
+  function ready() {
+    if (started) return;
+    started = true;
+    root.classList.add("ready");
+    $$(".rv").forEach((el) => (arrive ? arrive.observe(el) : el.classList.add("in")));
+  }
+
+  // The page starts when the last field of the loader has finished rising.
+  const last = $(".pane-3");
+  if (still || !last) ready();
+  else {
+    last.addEventListener("animationend", ready, { once: true });
+    setTimeout(ready, 1800);
+  }
+
+  addEventListener("scroll", kick, { passive: true });
+  let resizeTimer = 0;
+  addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(measure, 120); });
+  addEventListener("load", measure);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+  measure();
+})();

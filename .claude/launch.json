@@ -6,6 +6,12 @@
       "runtimeExecutable": "node",
       "runtimeArgs": ["scripts/serve.mjs"],
       "port": 4173
+    },
+    {
+      "name": "limen",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["scripts/serve.mjs", "limen", "4174"],
+      "port": 4174
     }
   ]
 }
