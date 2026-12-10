@@ -13,15 +13,22 @@
 </head>
 <body>
 
-  <!-- About one second: three fields rise from the bottom, one after another. -->
+  <!-- About one second. Two fields rise with an uneven, drawn edge, then the page itself rises into view. -->
   <div class="loader" aria-hidden="true">
-    <div class="pane pane-0"><span>Limen</span><svg viewBox="0 0 600 24" preserveAspectRatio="none"><path pathLength="1" d="M5,13 C70,7 130,18 210,11 S330,6 410,14 S540,9 595,12"/></svg></div>
-    <div class="pane pane-1"><span>Limen</span><svg viewBox="0 0 600 24" preserveAspectRatio="none"><path pathLength="1" d="M5,13 C70,7 130,18 210,11 S330,6 410,14 S540,9 595,12"/></svg></div>
-    <div class="pane pane-2"><span>Limen</span><svg viewBox="0 0 600 24" preserveAspectRatio="none"><path pathLength="1" d="M5,13 C70,7 130,18 210,11 S330,6 410,14 S540,9 595,12"/></svg></div>
-    <div class="pane pane-3"></div>
+    <div class="pane pane-0"><span class="load-label">Setting the price</span><span class="load-word">Limen</span><span class="load-count"></span></div>
+    <div class="pane pane-1"><span class="load-label">Setting the price</span><span class="load-word">Limen</span><span class="load-count"></span></div>
+    <div class="pane pane-2"><span class="load-label">Setting the price</span><span class="load-word">Limen</span><span class="load-count"></span></div>
+  </div>
+  <div class="crests" aria-hidden="true">
+    <svg class="crest crest-1" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="0.0,2.32 3.12,2.36 6.25,2.07 9.38,2.06 12.5,1.32 15.62,1.35 18.75,1.23 21.88,1.87 25.0,3.13 28.12,4.58 31.25,5.07 34.38,5.71 37.5,6.06 40.62,5.95 43.75,5.2 46.88,4.69 50.0,4.97 53.12,4.42 56.25,5.15 59.38,4.74 62.5,4.25 65.62,3.43 68.75,2.51 71.88,1.84 75.0,0.68 78.12,0.77 81.25,1.15 84.38,1.65 87.5,2.54 90.62,2.78 93.75,3.05 96.88,3.16 100.0,3.45"/><polyline points="0.0,2.55 3.12,3.02 6.25,2.68 9.38,2.36 12.5,1.77 15.62,1.77 18.75,1.77 21.88,2.49 25.0,3.34 28.12,4.75 31.25,5.72 34.38,6.12 37.5,6.67 40.62,6.1 43.75,5.62 46.88,5.27 50.0,5.26 53.12,5.14 56.25,5.84 59.38,4.91 62.5,4.42 65.62,3.9 68.75,3.22 71.88,2.22 75.0,0.96 78.12,1.17 81.25,1.32 84.38,1.93 87.5,2.95 90.62,3.23 93.75,3.34 96.88,3.45 100.0,3.73"/></svg>
+    <svg class="crest crest-2" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="0.0,3.2 3.12,2.27 6.25,1.15 9.38,1.26 12.5,1.92 15.62,2.26 18.75,2.13 21.88,1.69 25.0,1.58 28.12,2.52 31.25,3.91 34.38,5.44 37.5,5.83 40.62,5.52 43.75,4.97 46.88,4.76 50.0,4.74 53.12,5.33 56.25,5.39 59.38,4.36 62.5,2.76 65.62,1.85 68.75,1.22 71.88,1.2 75.0,2.09 78.12,2.37 81.25,2.81 84.38,2.46 87.5,2.41 90.62,3.25 93.75,4.08 96.88,5.64 100.0,6.43"/><polyline points="0.0,3.92 3.12,2.99 6.25,1.33 9.38,1.46 12.5,2.57 15.62,2.85 18.75,2.68 21.88,2.02 25.0,2.09 28.12,3.03 31.25,4.41 34.38,5.69 37.5,6.24 40.62,5.91 43.75,5.55 46.88,5.51 50.0,5.46 53.12,5.81 56.25,5.81 59.38,4.67 62.5,2.93 65.62,2.02 68.75,1.65 71.88,1.54 75.0,2.47 78.12,3.06 81.25,3.28 84.38,2.95 87.5,2.7 90.62,3.41 93.75,4.43 96.88,5.87 100.0,6.89"/></svg>
+    <svg class="crest crest-3" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="0.0,6.73 3.12,6.4 6.25,5.76 9.38,4.1 12.5,3.2 15.62,2.03 18.75,1.64 21.88,1.73 25.0,1.58 28.12,1.99 31.25,2.54 34.38,2.54 37.5,2.28 40.62,2.52 43.75,2.84 46.88,2.75 50.0,4.1 53.12,5.0 56.25,5.68 59.38,6.18 62.5,6.88 65.62,6.02 68.75,4.96 71.88,3.85 75.0,3.3 78.12,2.33 81.25,2.07 84.38,1.99 87.5,2.07 90.62,2.62 93.75,2.36 96.88,2.49 100.0,2.61"/><polyline points="0.0,7.02 3.12,6.88 6.25,6.13 9.38,4.61 12.5,3.73 15.62,2.22 18.75,1.8 21.88,2.38 25.0,1.89 28.12,2.28 31.25,3.29 34.38,2.97 37.5,2.93 40.62,2.96 43.75,3.37 46.88,2.99 50.0,4.63 53.12,5.67 56.25,6.14 59.38,6.77 62.5,7.43 65.62,6.21 68.75,5.56 71.88,4.35 75.0,3.63 78.12,2.5 81.25,2.74 84.38,2.42 87.5,2.65 90.62,3.3 93.75,2.94 96.88,3.19 100.0,3.0"/></svg>
   </div>
 
   <div class="bars" aria-hidden="true"><i></i><i></i></div>
+
+  <!-- The one thing that never moves: the price, always in the same corner. -->
+  <a class="tag" href="#line">Price <b id="tagNow">$29</b></a>
 
   <main id="top">
 
@@ -29,13 +36,12 @@
     <section class="hero">
       <header class="top">
         <a class="mark" href="#top">Limen</a>
-        <a class="top-link" href="#line">Move the price</a>
       </header>
 
-      <div class="hero-copy" data-lift="0.22">
+      <div class="hero-copy">
         <h1 class="title display">
-          <span class="ln wipe rv">Every price</span>
-          <span class="ln wipe rv" style="--d:.12s">draws a line.</span>
+          <span class="ln">Every price</span>
+          <span class="ln">draws a line.</span>
         </h1>
         <p class="hero-lead rise rv" style="--d:.5s">Limen shows a company which customers each plan leaves on the wrong side of it, then offers them a plan that fits.</p>
       </div>
@@ -79,13 +85,13 @@
     <!-- The problem. -->
     <section class="fit" id="fit">
       <div class="fit-grid">
-        <h2 class="head strips rv">
-          <span class="strip">Some pay for too much.</span>
-          <span class="strip from-r">Some have outgrown it.</span>
+        <h2 class="head cross">
+          <span class="cross-l" data-shift data-x="-300">Some pay for too much.</span>
+          <span class="cross-l" data-shift data-x="300">Some have outgrown it.</span>
         </h2>
-        <p class="statement rise rv">On every plan <span class="thumb t-plans" data-ui aria-hidden="true"><i></i><i></i><i></i></span> some customers <span class="thumb t-low" data-ui aria-hidden="true"><i></i></span> pay for more than they use and quietly cancel. Others <span class="thumb t-over" data-ui aria-hidden="true"><i></i><b></b></span> cost more to serve than they pay.</p>
+        <p class="statement">On every plan <span class="thumb t-plans" data-ui aria-hidden="true"><i></i><i></i><i></i></span> some customers <span class="thumb t-low" data-ui aria-hidden="true"><i></i></span> pay for more than they use and quietly cancel. Others <span class="thumb t-over" data-ui aria-hidden="true"><i></i><b></b></span> cost more to serve than they pay.</p>
         <div class="fit-draw" aria-hidden="true">
-          <div data-shift data-x="-70" data-y="40" data-r="-3"><svg class="hd rv" data-draw="light" data-seed="3" viewBox="0 0 320 250"></svg></div>
+          <div data-shift data-s="0.34"><svg class="hd rv" data-draw="light" data-seed="3" viewBox="0 0 320 250"></svg></div>
           <div data-shift data-x="90" data-y="-60" data-r="4"><svg class="hd rv" data-draw="heavy" data-seed="8" viewBox="0 0 320 250"></svg></div>
         </div>
       </div>
@@ -103,9 +109,9 @@
 
     <!-- How it works: the stages as one bar, sized by how long each takes. -->
     <section class="how" id="how">
-      <h2 class="display wipe rv">One click a month</h2>
-      <div class="bar-shift" data-shift data-x="46">
-        <div class="bar rv" data-ui>
+      <h2 class="display">One click a month</h2>
+      <div class="bar-wrap">
+        <div class="bar" data-ui data-gather="0.62">
           <div class="stage" style="--g:1;--c:var(--yellow);--ink:var(--night);--i:0">
             <svg class="hd rv" data-draw="reader" data-seed="4" viewBox="0 0 120 70" aria-hidden="true"></svg>
             <div class="block">A few minutes</div>
@@ -124,7 +130,7 @@
           </div>
         </div>
       </div>
-      <ol class="clauses rv" data-shift data-x="-30">
+      <ol class="clauses">
         <li style="--g:1;--i:0"><span>First it reads your billing records and shows who each plan doesn&rsquo;t fit. This part is free.</span></li>
         <li style="--g:2;--i:1"><span>Then, each month, it suggests offers. You approve the whole batch with one click.</span></li>
         <li style="--g:3;--i:2"><span>Next each customer chooses. A lighter plan can be undone for thirty days.</span></li>
@@ -132,20 +138,20 @@
       </ol>
     </section>
 
-    <!-- The line opens again, this time sideways. -->
+    <!-- The line opens again: a slanted field that widens from the middle until it fills the screen. -->
     <section class="open open-x" data-open aria-label="Now move the line">
       <div class="open-pin">
         <div class="open-a"><p class="display">Every price draws a line.</p></div>
         <div class="open-b"><h2 class="display">Now move it.</h2></div>
-        <svg class="hd edge edge-1" data-draw="edge-v" data-seed="12" viewBox="0 0 16 1200" preserveAspectRatio="none" aria-hidden="true"></svg>
-        <svg class="hd edge edge-2" data-draw="edge-v" data-seed="16" viewBox="0 0 16 1200" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <svg class="hd edge edge-1" data-draw="edge-slant" data-seed="12" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <svg class="hd edge edge-2" data-draw="edge-slant" data-seed="16" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
       </div>
     </section>
 
     <!-- The live thing: drag the price and count who is left out. Sample data. -->
     <section class="line" id="line">
       <div class="plate-half">
-        <div class="plate rv" data-ui id="plate">
+        <div class="plate" data-ui id="plate">
           <svg class="hd crowd" id="crowd" viewBox="0 0 400 400" role="img" aria-label="A crowd of drawn people. Those standing below the price line are left out."></svg>
           <div class="pline" id="pline">
             <svg class="hd" data-draw="edge" data-seed="21" viewBox="0 0 1200 16" preserveAspectRatio="none" aria-hidden="true"></svg>
@@ -182,44 +188,44 @@
     <!-- A chatbot reads once: close-ups on a board. -->
     <section class="more" id="more" data-gather="0.9">
       <div class="board">
-        <div class="tile tile-head" style="--fx:-90;--fy:40;--fr:-2">
-          <h2 class="head wipe rv">A chatbot reads once</h2>
+        <div class="tile tile-head">
+          <h2 class="head">A chatbot reads once</h2>
           <p>Hand a chatbot a spreadsheet and it can read it one time. Limen keeps going. The figures in these tiles are samples.</p>
         </div>
 
-        <div class="tile tile-a" style="--fx:60;--fy:-150;--fr:5">
+        <div class="tile tile-a">
           <div class="ui ui-toggle" data-ui aria-hidden="true"><span class="tg"><i></i></span><b>Connected</b></div>
           <div class="cap"><h3>It stays connected</h3><p>It reads the new bills every week.</p></div>
         </div>
 
-        <div class="tile tile-b" style="--fx:220;--fy:-40;--fr:-7">
+        <div class="tile tile-b">
           <div class="ui ui-key" data-ui aria-hidden="true">Approve</div>
           <div class="cap"><h3>One click</h3><p>Nothing changes until you approve.</p></div>
         </div>
 
-        <div class="tile tile-d" style="--fx:260;--fy:70;--fr:6">
+        <div class="tile tile-d">
           <div class="ui ui-discs" data-ui aria-hidden="true"><i>AK</i><i>RM</i><i>JT</i></div>
           <div class="cap"><h3>A group left alone</h3><p>Some get no offer, to compare against.</p></div>
         </div>
 
-        <div class="tile tile-c" style="--fx:-240;--fy:90;--fr:-4">
+        <div class="tile tile-c">
           <svg class="hd rv" data-draw="letter-big" data-seed="27" viewBox="0 0 360 240" aria-hidden="true"></svg>
           <div class="ui ui-seal" data-ui aria-hidden="true"><span>Sealed 3 March</span><b>41</b><em>forecast to stay</em><b>38</b><em>stayed, by the bills</em></div>
           <div class="cap"><h3>A sealed forecast</h3><p>It writes down what it expects before any offer goes out. Later the real bills score it, and the dated record stays.</p></div>
         </div>
 
-        <div class="tile tile-e" style="--fx:-40;--fy:200;--fr:3">
+        <div class="tile tile-e">
           <div class="ui ui-status" data-ui aria-hidden="true"><span>Accepted</span><span>Kept my plan</span></div>
           <div class="cap"><h3>Their choice</h3><p>Each customer takes the offer or keeps the plan they have.</p></div>
         </div>
 
-        <div class="tile tile-f" style="--fx:200;--fy:170;--fr:-5">
+        <div class="tile tile-f">
           <div class="ui ui-fig" data-ui aria-hidden="true">30</div>
           <svg class="hd rv" data-draw="undo" data-seed="33" viewBox="0 0 120 120" aria-hidden="true"></svg>
           <div class="cap"><h3>Thirty days to undo</h3><p>A lighter plan can be switched back.</p></div>
         </div>
 
-        <div class="tile tile-g" style="--fx:-200;--fy:210;--fr:4">
+        <div class="tile tile-g">
           <div class="ui ui-field" data-ui aria-hidden="true">Why did you leave?<i></i></div>
           <div class="cap"><h3>A few interviews</h3><p>An AI agent asks a small sample of customers why.</p></div>
         </div>
@@ -229,8 +235,8 @@
     <!-- The closing sentence has a gap in it, and the gap is the form. -->
     <section class="ask" id="ask">
       <form class="ask-form" id="askForm" action="#line">
-        <h2 class="display wipe rv">Set my price at <span class="blank"><input id="askPrice" type="text" inputmode="numeric" autocomplete="off" aria-label="Your monthly price in dollars" placeholder="$29" maxlength="4"><svg class="hd rv" data-draw="ring" data-seed="38" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"></svg></span><br>and <button type="submit" class="ask-btn">show me.</button></h2>
-        <p class="ask-note rise rv">It takes you back to the sample crowd with your price on the line. Nothing is sent anywhere.</p>
+        <h2 class="display">Set my price at <span class="blank"><input id="askPrice" type="text" inputmode="numeric" autocomplete="off" aria-label="Your monthly price in dollars" placeholder="$29" maxlength="4"><svg class="hd rv" data-draw="ring" data-seed="38" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"></svg></span><br>and <button type="submit" class="ask-btn">show me.</button></h2>
+        <p class="ask-note">It takes you back to the sample crowd with your price on the line. Nothing is sent anywhere.</p>
       </form>
     </section>
   </main>

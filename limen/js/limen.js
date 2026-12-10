@@ -40,9 +40,9 @@
     const r = rng(seed);
     const j = (a) => (r() - 0.5) * 2 * a;
     const pen = {
-      line(x1, y1, x2, y2, wobble) {
+      line(x1, y1, x2, y2, wobble, step = 46) {
         const len = Math.hypot(x2 - x1, y2 - y1);
-        const n = Math.max(2, Math.round(len / 46) + 1);
+        const n = Math.max(2, Math.round(len / step) + 1);
         const wob = wobble ?? Math.min(2.2, len * 0.06);
         const pts = [];
         for (let i = 0; i <= n; i++) {
@@ -223,8 +223,9 @@
     edge(pen) {
       return [pen.line(-10, 8, 1210, 8, 3), pen.line(-10, 10, 1210, 6, 3)];
     },
-    "edge-v"(pen) {
-      return [pen.line(8, -10, 8, 1210, 3), pen.line(10, -10, 6, 1210, 3)];
+    // A slanted edge for a box stretched to the whole screen: 100 units wide and 100 tall.
+    "edge-slant"(pen) {
+      return [pen.line(59, -2, 41, 102, 0.28, 8), pen.line(59.4, -2, 40.7, 102, 0.28, 8)];
     },
     ring(pen) {
       return [pen.loop(100, 50, 93, 41), pen.loop(100, 51, 96, 44)];
@@ -263,37 +264,6 @@
   }
 
   /* ------------------------------------------------------------------
-     Words. Each word of a sliding headline gets its own span.
-     ------------------------------------------------------------------ */
-
-  function split(el) {
-    let i = 0;
-    const wrap = () => {
-      const w = document.createElement("span");
-      w.className = "w";
-      w.style.setProperty("--i", i++);
-      return w;
-    };
-    for (const node of [...el.childNodes]) {
-      if (node.nodeType === 3) {
-        const frag = document.createDocumentFragment();
-        for (const part of node.textContent.split(/(\s+)/)) {
-          if (!part) continue;
-          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(" ")); continue; }
-          const w = wrap();
-          w.textContent = part;
-          frag.appendChild(w);
-        }
-        node.replaceWith(frag);
-      } else if (node.nodeType === 1 && node.tagName !== "BR") {
-        const w = wrap();
-        node.replaceWith(w);
-        w.appendChild(node);
-      }
-    }
-  }
-
-  /* ------------------------------------------------------------------
      The price line. Sample data: the most each invented person said
      they would pay each month.
      ------------------------------------------------------------------ */
@@ -318,6 +288,7 @@
     range: $("#price"),
     title: $("#lineTitle"),
     sub: $("#lineSub"),
+    tag: $("#tagNow"),
   };
 
   function buildCrowd() {
@@ -360,6 +331,7 @@
     const out = price.figs.length - stay;
     ui.pline.style.setProperty("--y", yOf(p).toFixed(4));
     ui.ptag.textContent = `$${p}`;
+    if (ui.tag) ui.tag.textContent = `$${p}`;
     ui.range.value = p;
     ui.range.setAttribute("aria-valuetext", `$${p} a month, ${out} left out`);
     ui.title.textContent = `$${p} leaves ${out} out`;
@@ -449,20 +421,26 @@
 
   const lifts = $$("[data-lift]").map((el) => ({ el, k: +el.dataset.lift, cur: 0 }));
   const shifts = $$("[data-shift]").map((el) => ({
-    el, x: +el.dataset.x || 0, y: +el.dataset.y || 0, r: +el.dataset.r || 0, mid: 0, cur: null,
+    el, x: +el.dataset.x || 0, y: +el.dataset.y || 0, r: +el.dataset.r || 0, s: +el.dataset.s || 0, mid: 0, cur: null,
   }));
   const opens = $$("[data-open]").map((el) => ({ el, top: 0, h: 1 }));
   const gathers = $$("[data-gather]").map((el) => ({ el, span: +el.dataset.gather || 1, top: 0 }));
   const hero = $(".hero");
+  const stages = $$(".bar .stage");
+  const board = $(".board");
+  const tiles = $$(".board .tile");
 
   let vh = innerHeight;
   let drift = 1;
   let heroH = 0;
+  let wide = "";
+  let yellowFrom = Infinity;
+  let yellowTo = -Infinity;
   let running = false;
 
   function measure() {
     vh = innerHeight;
-    drift = clamp(innerWidth / 1300, 0.3, 1);
+    drift = clamp((innerWidth - 300) / 1000, 0.08, 1);
     heroH = hero ? hero.offsetHeight : 0;
     const sy = scrollY;
     for (const s of shifts) {
@@ -477,6 +455,29 @@
       o.h = b.height;
     }
     for (const g of gathers) g.top = g.el.getBoundingClientRect().top + sy;
+    // Where the ground under the corner tag is yellow: from the end of the second opening to the end of the crowd.
+    const wedge = $(".open-x");
+    const crowd = $(".line");
+    if (wedge && crowd) {
+      const w = wedge.getBoundingClientRect();
+      const l = crowd.getBoundingClientRect();
+      yellowFrom = w.top + sy + Math.max(1, w.height - vh) * 0.99;
+      yellowTo = l.bottom + sy - 36;
+    }
+    // How far each stage of the bar sits from the first one: that is how far it has to slide out.
+    for (const st of stages) {
+      st.style.setProperty("--fx", `${-st.offsetLeft}px`);
+      st.style.setProperty("--fy", `${-st.offsetTop}px`);
+    }
+    // Each tile's way back to the middle of the board: it starts part of the way there and spreads outward.
+    if (board) {
+      for (const tile of tiles) {
+        const cx = tile.offsetLeft + tile.offsetWidth / 2;
+        const cy = tile.offsetTop + tile.offsetHeight / 2;
+        tile.style.setProperty("--fx", ((board.offsetWidth / 2 - cx) * 0.6).toFixed(1));
+        tile.style.setProperty("--fy", ((board.offsetHeight / 2 - cy) * 0.6).toFixed(1));
+      }
+    }
     kick();
   }
 
@@ -484,7 +485,16 @@
     const sy = scrollY;
     let moving = false;
 
+    root.classList.toggle("past-hero", sy > heroH);
+    root.classList.toggle("on-yellow", sy >= yellowFrom && sy < yellowTo);
+
     if (!still) {
+      // The folders widen to the full screen in the first stretch of scrolling.
+      if (hero) {
+        const w = clamp(sy / (heroH * 0.16));
+        const now = (w * w * (3 - 2 * w)).toFixed(3);
+        if (now !== wide) { wide = now; hero.style.setProperty("--h", now); }
+      }
       for (const l of lifts) {
         const want = Math.min(sy, heroH) * l.k;
         l.cur += (want - l.cur) * 0.14;
@@ -497,10 +507,12 @@
         s.cur += (want - s.cur) * 0.1;
         if (Math.abs(want - s.cur) > 0.002) moving = true; else s.cur = want;
         s.el.style.transform =
-          `translate3d(${(s.x * drift * s.cur).toFixed(1)}px,${(s.y * s.cur).toFixed(1)}px,0) rotate(${(s.r * s.cur).toFixed(2)}deg)`;
+          `translate3d(${(s.x * drift * s.cur).toFixed(1)}px,${(s.y * s.cur).toFixed(1)}px,0) rotate(${(s.r * s.cur).toFixed(2)}deg) scale(${(1 - s.s * s.cur).toFixed(3)})`;
       }
       for (const g of gathers) {
-        const t = clamp((sy + vh - g.top) / (vh * g.span));
+        // Well below the screen the parts rest in their own places; they bunch up just before they come into view.
+        const lead = sy + vh - g.top;
+        const t = lead < -240 ? 1 : clamp(lead / (vh * g.span));
         g.el.style.setProperty("--t", (1 - Math.pow(1 - t, 3)).toFixed(4));
       }
     }
@@ -527,7 +539,6 @@
      Start.
      ------------------------------------------------------------------ */
 
-  $$(".wipe, .strip").forEach(split);
   $$("svg[data-draw]").forEach(render);
   wirePrice();
   root.classList.add("fx");
@@ -559,13 +570,10 @@
     $$(".rv").forEach((el) => (arrive ? arrive.observe(el) : el.classList.add("in")));
   }
 
-  // The page starts when the last field of the loader has finished rising.
-  const last = $(".pane-3");
-  if (still || !last) ready();
-  else {
-    last.addEventListener("animationend", ready, { once: true });
-    setTimeout(ready, 1800);
-  }
+  // The page starts as the loader begins to lift, so the folders rise while they are being uncovered.
+  const LIFT_AT = 740;
+  if (still || !$(".loader")) ready();
+  else setTimeout(ready, Math.max(0, LIFT_AT - performance.now()));
 
   addEventListener("scroll", kick, { passive: true });
   let resizeTimer = 0;
