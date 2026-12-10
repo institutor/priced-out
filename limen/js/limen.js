@@ -609,8 +609,8 @@
   root.classList.add("fx");
 
   // ---------- The hand-off from the loader ----------
-  // The loader's last field opens into five stripes that drop onto the folders, and its word goes up to the header.
-  // The stylesheet does the moving; this tells it where the folders and the header word are. It only takes part when
+  // The loader's last field opens into five stripes that drop onto the folders.
+  // The stylesheet does the moving; this tells it where the folders are. It only takes part when
   // it arrives while the loader is still counting. Later than that, or with motion turned down, the loader lifts by itself.
   const loader = $(".loader");
   let handing = false;
@@ -619,13 +619,11 @@
     const late = clock && typeof clock.currentTime === "number" ? clock.currentTime : performance.now();
     const bands = $$(".bands i", loader);
     const sheets = $$(".stack .sheet");
-    const word = $(".pane-3 .load-word", loader);
-    const mark = $(".mark");
-    if (late < 600 && bands.length && bands.length === sheets.length && word && mark) {
+    if (late < 600 && bands.length && bands.length === sheets.length) {
       handing = true;
       root.style.setProperty("--late", `${Math.round(late)}ms`);
       root.classList.add("turn");
-      const aim = (withWord) => {
+      const aim = () => {
         const box = loader.getBoundingClientRect();
         bands.forEach((band, i) => {
           const to = sheets[i].getBoundingClientRect();
@@ -633,17 +631,10 @@
           band.style.setProperty("--y", `${(to.top - box.top).toFixed(2)}px`);
           band.style.setProperty("--s", (to.width / box.width).toFixed(5));
         });
-        if (!withWord) return;
-        const from = word.getBoundingClientRect();
-        const to = mark.getBoundingClientRect();
-        word.style.setProperty("--wx", `${(to.left + to.width / 2 - from.left - from.width / 2).toFixed(2)}px`);
-        word.style.setProperty("--wy", `${(to.top + to.height / 2 - from.top - from.height / 2).toFixed(2)}px`);
-        word.style.setProperty("--ws", (parseFloat(getComputedStyle(mark).fontSize) / parseFloat(getComputedStyle(word).fontSize)).toFixed(5));
       };
-      aim(true);
-      // Once more just before each part sets off, in case the fonts or a restored scroll position moved things.
-      setTimeout(() => aim(true), Math.max(0, 860 - late));
-      setTimeout(() => aim(false), Math.max(0, 1100 - late));
+      aim();
+      // Once more just before the stripes set off, in case a restored scroll position moved things.
+      setTimeout(aim, Math.max(0, 1040 - late));
       bands[bands.length - 1].addEventListener("animationend", (e) => { if (e.animationName === "band-fall") ready(); });
       setTimeout(() => ready(), 3400);
     }

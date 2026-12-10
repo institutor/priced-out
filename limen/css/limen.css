@@ -130,12 +130,13 @@ button, input { font: inherit; color: inherit; }
 @keyframes count { to { --n: 29; } }
 
 /* The hand-off, with the script running (html.turn). The last field opens along its middle line into five stripes in
-   the folders' colours. The word goes up to its place in the header inside a dark block. Then the stripes drop and
-   narrow until each one lies exactly on its folder, and the loader steps aside (html.ready).
-   The script measures where the folders and the header word are and passes that in as --x, --y, --s, --wx, --wy
-   and --ws. --late is how far into the loader the script arrived, so both run on one clock.
+   the folders' colours, which cover the loader's word. The stripes then drop and narrow until each one lies exactly
+   on its folder, uncovering the header and the headline where they already stand, and the loader steps aside
+   (html.ready). Nothing travels from the loader to the page.
+   The script measures where the folders are and passes that in as --x, --y and --s. --late is how far into the
+   loader the script arrived, so both run on one clock.
    Without the script none of this shows and the loader lifts away by itself. */
-.bands, .pane-3 { display: none; }
+.bands { display: none; }
 .turn .loader { animation: none; }
 .turn.ready .loader { visibility: hidden; }
 .turn .crest-3 { display: none; }
@@ -145,21 +146,10 @@ button, input { font: inherit; color: inherit; }
 .turn .pane-2 { animation: tide-2 0.36s var(--ease-io) 0.4s both, loader-off 0s linear calc(1.07s - var(--late, 0s)) forwards; }
 .turn .bands { display: block; position: absolute; inset: 0; animation: line-open 0.3s var(--ease-io) calc(0.76s - var(--late, 0s)) both; }
 .bands i { position: absolute; inset: 0; background: var(--c); transform-origin: 50% 0; transform: translate3d(0, calc(var(--k) * 20%), 0); }
-.turn .bands i { animation: band-fall 0.68s cubic-bezier(0.7, 0, 0.2, 1) calc(1.14s + var(--k) * 0.04s - var(--late, 0s)) both; }
-.turn .pane-3 { display: grid; grid-template-columns: 1fr; place-items: center; }
-.pane-3 .load-word {
-  position: relative;
-  isolation: isolate;
-  padding: 0.1em 0.2em;
-  color: var(--bone);
-  animation: line-open 0.3s var(--ease-io) calc(0.76s - var(--late, 0s)) both, word-up 0.5s var(--ease-io) calc(0.92s - var(--late, 0s)) both;
-}
-.pane-3 .load-word::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--night); animation: fade-out 0.22s linear calc(1.34s - var(--late, 0s)) both; }
+.turn .bands i { animation: band-fall 0.68s cubic-bezier(0.7, 0, 0.2, 1) calc(1.08s + var(--k) * 0.04s - var(--late, 0s)) both; }
 
 @keyframes line-open { from { clip-path: inset(50% 0 50% 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes band-fall { to { transform: translate3d(var(--x, 0px), var(--y, 100vh), 0) scaleX(var(--s, 1)); } }
-@keyframes word-up { to { transform: translate3d(var(--wx, 0px), var(--wy, -40vh), 0) scale(var(--ws, 0.2)); } }
-@keyframes fade-out { to { opacity: 0; } }
 @keyframes loader-off { to { visibility: hidden; } }
 @keyframes tide-1 { from { clip-path: polygon(0.0% 102.32%, 3.12% 102.36%, 6.25% 102.07%, 9.38% 102.06%, 12.5% 101.32%, 15.62% 101.35%, 18.75% 101.23%, 21.88% 101.87%, 25.0% 103.13%, 28.12% 104.58%, 31.25% 105.07%, 34.38% 105.71%, 37.5% 106.06%, 40.62% 105.95%, 43.75% 105.2%, 46.88% 104.69%, 50.0% 104.97%, 53.12% 104.42%, 56.25% 105.15%, 59.38% 104.74%, 62.5% 104.25%, 65.62% 103.43%, 68.75% 102.51%, 71.88% 101.84%, 75.0% 100.68%, 78.12% 100.77%, 81.25% 101.15%, 84.38% 101.65%, 87.5% 102.54%, 90.62% 102.78%, 93.75% 103.05%, 96.88% 103.16%, 100.0% 103.45%, 100% 130%, 0 130%); } to { clip-path: polygon(0.0% -5.68%, 3.12% -5.64%, 6.25% -5.93%, 9.38% -5.94%, 12.5% -6.68%, 15.62% -6.65%, 18.75% -6.77%, 21.88% -6.13%, 25.0% -4.87%, 28.12% -3.42%, 31.25% -2.93%, 34.38% -2.29%, 37.5% -1.94%, 40.62% -2.05%, 43.75% -2.8%, 46.88% -3.31%, 50.0% -3.03%, 53.12% -3.58%, 56.25% -2.85%, 59.38% -3.26%, 62.5% -3.75%, 65.62% -4.57%, 68.75% -5.49%, 71.88% -6.16%, 75.0% -7.32%, 78.12% -7.23%, 81.25% -6.85%, 84.38% -6.35%, 87.5% -5.46%, 90.62% -5.22%, 93.75% -4.95%, 96.88% -4.84%, 100.0% -4.55%, 100% 130%, 0 130%); } }
 @keyframes tide-2 { from { clip-path: polygon(0.0% 103.2%, 3.12% 102.27%, 6.25% 101.15%, 9.38% 101.26%, 12.5% 101.92%, 15.62% 102.26%, 18.75% 102.13%, 21.88% 101.69%, 25.0% 101.58%, 28.12% 102.52%, 31.25% 103.91%, 34.38% 105.44%, 37.5% 105.83%, 40.62% 105.52%, 43.75% 104.97%, 46.88% 104.76%, 50.0% 104.74%, 53.12% 105.33%, 56.25% 105.39%, 59.38% 104.36%, 62.5% 102.76%, 65.62% 101.85%, 68.75% 101.22%, 71.88% 101.2%, 75.0% 102.09%, 78.12% 102.37%, 81.25% 102.81%, 84.38% 102.46%, 87.5% 102.41%, 90.62% 103.25%, 93.75% 104.08%, 96.88% 105.64%, 100.0% 106.43%, 100% 130%, 0 130%); } to { clip-path: polygon(0.0% -4.8%, 3.12% -5.73%, 6.25% -6.85%, 9.38% -6.74%, 12.5% -6.08%, 15.62% -5.74%, 18.75% -5.87%, 21.88% -6.31%, 25.0% -6.42%, 28.12% -5.48%, 31.25% -4.09%, 34.38% -2.56%, 37.5% -2.17%, 40.62% -2.48%, 43.75% -3.03%, 46.88% -3.24%, 50.0% -3.26%, 53.12% -2.67%, 56.25% -2.61%, 59.38% -3.64%, 62.5% -5.24%, 65.62% -6.15%, 68.75% -6.78%, 71.88% -6.8%, 75.0% -5.91%, 78.12% -5.63%, 81.25% -5.19%, 84.38% -5.54%, 87.5% -5.59%, 90.62% -4.75%, 93.75% -3.92%, 96.88% -2.36%, 100.0% -1.57%, 100% 130%, 0 130%); } }
@@ -279,8 +269,7 @@ body::after {
 .logo rect:nth-child(3) { fill: var(--moss); --i: 2; }
 .logo rect:nth-child(4) { fill: var(--bone); --i: 3; }
 .logo rect:nth-child(5) { fill: var(--bone-2); --i: 4; }
-.turn .logo rect { animation: block-up 0.5s var(--ease-out) calc(1.36s + var(--i) * 0.05s - var(--late, 0s)) backwards; }
-.turn:not(.ready) .mark { visibility: hidden; }
+.turn .logo rect { animation: block-up 0.5s var(--ease-out) calc(1.34s + var(--i) * 0.05s - var(--late, 0s)) backwards; }
 @keyframes block-up { from { transform: scaleY(0); } }
 
 .hero-copy { position: relative; z-index: 3; padding: clamp(92px, 12vh, 122px) var(--gutter) 0; }
