@@ -235,6 +235,10 @@
 
     <!-- The closing sentence has a gap in it, and the gap is the form. -->
     <section class="ask" id="ask">
+      <!-- A ruler of prices. It slides sideways as the page moves and glides to whatever price is typed below. -->
+      <div class="ruler" id="ruler" aria-hidden="true">
+        <div class="ruler-at"><div class="ruler-run" data-shift data-vw="-44"></div></div>
+      </div>
       <form class="ask-form" id="askForm" action="#line">
         <h2 class="display">Set my price at <span class="blank"><input id="askPrice" type="text" inputmode="numeric" autocomplete="off" aria-label="Your monthly price in dollars" placeholder="$29" maxlength="4"><svg class="hd rv" data-draw="ring" data-seed="38" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"></svg></span><br>and <button type="submit" class="ask-btn">show me.</button></h2>
         <p class="ask-note">It takes you back to the sample crowd with your price on the line. Nothing is sent anywhere.</p>

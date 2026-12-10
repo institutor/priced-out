@@ -293,6 +293,47 @@
   }
 
   /* ------------------------------------------------------------------
+     The ruler above the closing sentence: a number every five dollars,
+     a tick for every dollar, and a marker on the price in use.
+     ------------------------------------------------------------------ */
+
+  let rulerEl = null;
+  let rulerMark = null;
+
+  function buildRuler() {
+    const run = $(".ruler-run");
+    if (!run) return;
+    for (let v = 5; v <= P_MAX; v += 5) {
+      const n = document.createElement("span");
+      n.style.setProperty("--v", v);
+      n.textContent = `$${v}`;
+      run.appendChild(n);
+    }
+    const ticks = make("svg", { class: "hd ticks", viewBox: `0 0 ${(P_MAX - P_MIN) * 10} 26`, preserveAspectRatio: "none" });
+    for (let f = 0; f < 3; f++) {
+      ticks.appendChild(frame((pen) => {
+        const out = [pen.line(0, 4, (P_MAX - P_MIN) * 10, 4, 1.6)];
+        for (let v = P_MIN; v <= P_MAX; v++) {
+          const x = (v - P_MIN) * 10;
+          out.push(pen.line(x, 4, x, v % 5 === 0 ? 23 : 13, 0.07));
+        }
+        return out;
+      }, 400, f));
+    }
+    run.appendChild(ticks);
+    rulerMark = document.createElement("b");
+    rulerMark.className = "ruler-mark";
+    run.appendChild(rulerMark);
+    rulerEl = $("#ruler");
+  }
+
+  function showOnRuler(p) {
+    if (!rulerEl) return;
+    rulerEl.style.setProperty("--at", p);
+    rulerMark.textContent = `$${p}`;
+  }
+
+  /* ------------------------------------------------------------------
      The price line. Sample data: the most each invented person said
      they would pay each month.
      ------------------------------------------------------------------ */
@@ -361,6 +402,7 @@
     ui.pline.style.setProperty("--y", yOf(p).toFixed(4));
     ui.ptag.textContent = `$${p}`;
     if (ui.tag) ui.tag.textContent = `$${p}`;
+    showOnRuler(p);
     ui.range.value = p;
     ui.range.setAttribute("aria-valuetext", `$${p} a month, ${out} left out`);
     ui.title.textContent = `$${p} leaves ${out} out`;
@@ -430,6 +472,11 @@
     $("#best").addEventListener("click", () => glideTo(bestPrice()));
     $("#reset").addEventListener("click", () => glideTo(P_START));
 
+    // Typing a price moves the ruler to it straight away; the crowd changes only when the sentence is sent.
+    $("#askPrice").addEventListener("input", (e) => {
+      const typed = parseInt(e.target.value.replace(/[^0-9]/g, ""), 10);
+      showOnRuler(Number.isNaN(typed) ? price.now : Math.round(clamp(typed, P_MIN, P_MAX)));
+    });
     $("#askForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const typed = parseInt($("#askPrice").value.replace(/[^0-9]/g, ""), 10);
@@ -450,7 +497,7 @@
 
   const lifts = $$("[data-lift]").map((el) => ({ el, k: +el.dataset.lift, cur: 0 }));
   const shifts = $$("[data-shift]").map((el) => ({
-    el, x: +el.dataset.x || 0, y: +el.dataset.y || 0, r: +el.dataset.r || 0, s: +el.dataset.s || 0, mid: 0, cur: null,
+    el, x: +el.dataset.x || 0, y: +el.dataset.y || 0, r: +el.dataset.r || 0, s: +el.dataset.s || 0, vw: +el.dataset.vw || 0, mid: 0, cur: null,
   }));
   const opens = $$("[data-open]").map((el) => ({ el, top: 0, h: 1 }));
   const gathers = $$("[data-gather]").map((el) => ({ el, span: +el.dataset.gather || 1, top: 0 }));
@@ -536,7 +583,7 @@
         s.cur += (want - s.cur) * 0.1;
         if (Math.abs(want - s.cur) > 0.002) moving = true; else s.cur = want;
         s.el.style.transform =
-          `translate3d(${(s.x * drift * s.cur).toFixed(1)}px,${(s.y * s.cur).toFixed(1)}px,0) rotate(${(s.r * s.cur).toFixed(2)}deg) scale(${(1 - s.s * s.cur).toFixed(3)})`;
+          `translate3d(${((s.x * drift + s.vw * innerWidth / 100) * s.cur).toFixed(1)}px,${(s.y * s.cur).toFixed(1)}px,0) rotate(${(s.r * s.cur).toFixed(2)}deg) scale(${(1 - s.s * s.cur).toFixed(3)})`;
       }
       for (const g of gathers) {
         // Well below the screen the parts rest in their own places; they bunch up just before they come into view.
@@ -570,6 +617,7 @@
 
   $$("svg[data-draw]").forEach(render);
   buildCast();
+  buildRuler();
   wirePrice();
   root.classList.add("fx");
 

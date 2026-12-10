@@ -621,6 +621,45 @@ a.sheet:focus-visible { outline-offset: -6px; }
 
 .ask { background: var(--moss); color: var(--bone); padding: clamp(110px, 22vh, 250px) var(--gutter); }
 .ask h2 { width: fit-content; line-height: 1.02; text-wrap: wrap; }
+
+/* A ruler of prices, drawn by the script. The marked price always sits in the middle of the screen;
+   the ruler slides sideways under it as the page moves, and glides when the price changes. */
+.ruler { display: none; }
+.fx .ruler {
+  display: block;
+  margin: 0 calc(var(--gutter) * -1) clamp(54px, 9vh, 96px);
+  overflow: clip;
+  --u: 5.2vw;
+  --at: 29;
+}
+.fx .ask { padding-top: clamp(72px, 12vh, 130px); }
+.ruler-at { transform: translate3d(calc(50vw - (var(--at) - 4) * var(--u)), 0, 0); transition: transform 0.9s var(--ease-out); }
+.ruler-run { position: relative; width: calc(56 * var(--u)); height: calc(var(--step-head) + 96px); will-change: transform; }
+.ruler-run span {
+  position: absolute;
+  top: 0;
+  left: calc((var(--v) - 4) * var(--u));
+  transform: translateX(-50%);
+  font: 700 var(--step-head)/1 var(--display);
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.ruler .ticks { position: absolute; left: 0; top: calc(var(--step-head) + 14px); width: 100%; height: 30px; --pen: var(--bone); --sw: 2; }
+.ruler .ticks path { vector-effect: non-scaling-stroke; }
+.ruler-mark {
+  position: absolute;
+  top: calc(var(--step-head) + 50px);
+  left: calc((var(--at) - 4) * var(--u));
+  transform: translateX(-50%);
+  padding: 0.82em 0.7em 0.42em;
+  background: var(--yellow);
+  color: var(--night);
+  font: 700 var(--step-body)/1 var(--display);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  clip-path: polygon(50% 0, 100% 36%, 100% 100%, 0 100%, 0 36%);
+  transition: left 0.9s var(--ease-out);
+}
 .blank { position: relative; display: inline-block; }
 .blank input {
   width: 3.2em;
@@ -718,6 +757,7 @@ a.sheet:focus-visible { outline-offset: -6px; }
   .fit .head { font-size: 7vw; }
   .cross-l { margin-left: 3vw; }
   .cast { --edge: 10vw; --gx: 5.6vw; --fh: 42px; --sw: 1.9; }
+  .fx .ruler { --u: 9vw; }
   .cross-l + .cross-l { margin-left: calc(3vw + 0.5em); }
   .load-label, .load-count { align-self: end; padding-bottom: 28px; }
   .load-word { grid-column: 1 / -1; grid-row: 1; justify-self: center; }
@@ -777,6 +817,7 @@ a.sheet:focus-visible { outline-offset: -6px; }
   .bars i { transition: none; }
   .hd.live .fr, .walker, .ui-field i { animation: none; }
   .fx .rise { opacity: 1; transform: none; transition: none; }
+  .ruler-at, .ruler-mark { transition: none; }
   .fx .hero-copy { position: relative; z-index: 3; }
   .stage { transform: none; }
   .stage .hd { opacity: 1; }
