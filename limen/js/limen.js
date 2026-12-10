@@ -640,18 +640,72 @@
       }, { threshold: 0.2, rootMargin: "0px 0px -6% 0px" })
     : null;
 
+  // The still parts of the first screen show: the headline, the wordmark and the price.
   let started = false;
   function ready() {
     if (started) return;
     started = true;
     root.classList.add("ready");
+  }
+
+  // The folders are in place, so their tabs come up and the drawings begin.
+  let landed = false;
+  function land() {
+    if (landed) return;
+    landed = true;
+    ready();
+    root.classList.add("landed");
     $$(".rv").forEach((el) => (arrive ? arrive.observe(el) : el.classList.add("in")));
   }
 
-  // The page starts as the loader begins to lift, so the folders rise while they are being uncovered.
-  const LIFT_AT = 740;
-  if (still || !$(".loader")) ready();
-  else setTimeout(ready, Math.max(0, LIFT_AT - performance.now()));
+  /* The opening. The slivers sort themselves into the wordmark with CSS alone, so it plays before this
+     script arrives. When the wordmark has stood for a moment, each coloured block turns into the folder
+     of the same colour, and the loader has become the first screen. */
+  function turn(loader) {
+    const blocks = $$(".blk", loader);
+    const sheets = $$(".stack .sheet");
+    const fits = blocks.length > 0 && blocks.length === sheets.length && typeof loader.animate === "function";
+    if (!fits || scrollY > innerHeight * 0.4) {
+      // Nothing to turn into, as when the page is reloaded part-way down: show the page and fade the loader off it.
+      land();
+      const gone = () => loader.remove();
+      if (typeof loader.animate !== "function") { gone(); return; }
+      loader.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, fill: "forwards" }).finished.then(gone, gone);
+      return;
+    }
+    ready();
+    loader.classList.add("go");
+    const moves = blocks.map((block, i) => {
+      const to = +block.dataset.to;
+      const a = block.getBoundingClientRect();
+      const b = sheets[to].getBoundingClientRect();
+      block.style.zIndex = to + 1;
+      return block.animate(
+        [
+          { transform: "none" },
+          { transform: `translate(${b.left - a.left}px, ${b.top - a.top}px) scale(${b.width / a.width}, ${b.height / a.height})` },
+        ],
+        { duration: 820, delay: i * 45, easing: "cubic-bezier(0.72, 0, 0.18, 1)", fill: "both" }
+      ).finished;
+    });
+    const done = () => { land(); loader.remove(); };
+    Promise.all(moves).then(done, done);
+  }
+
+  function begin() {
+    const loader = $(".loader");
+    const look = loader ? getComputedStyle(loader) : null;
+    if (still || !look || look.display === "none" || look.visibility === "hidden") {
+      land();
+      if (loader) loader.remove();
+      return;
+    }
+    const hold = loader.getAnimations ? loader.getAnimations().find((a) => a.animationName === "loader-hold") : null;
+    const go = () => turn(loader);
+    if (hold) hold.finished.then(go, go);
+    else setTimeout(go, Math.max(0, 1700 - performance.now()));
+  }
+  begin();
 
   addEventListener("scroll", kick, { passive: true });
   let resizeTimer = 0;
