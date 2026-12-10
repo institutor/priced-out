@@ -233,11 +233,21 @@ body::after {
 }
 .mark {
   grid-column: 2;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6em;
   font: 700 var(--step-body)/1 var(--display);
   letter-spacing: -0.02em;
   text-transform: uppercase;
   text-decoration: none;
 }
+/* The logo stands on the same line as the word, and is drawn wider than the square tab icon, like the mark in the footer. */
+.logo { display: block; width: 2.5em; height: 1.5em; }
+.logo rect:nth-child(1) { fill: var(--olive); }
+.logo rect:nth-child(2) { fill: var(--yellow); }
+.logo rect:nth-child(3) { fill: var(--moss); }
+.logo rect:nth-child(4) { fill: var(--bone); }
+.logo rect:nth-child(5) { fill: var(--bone-2); }
 
 .hero-copy { position: relative; z-index: 3; padding: clamp(92px, 12vh, 122px) var(--gutter) 0; }
 /* With the script running the headline stays exactly where it is and the folders rise over it. */
