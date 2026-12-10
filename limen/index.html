@@ -27,12 +27,10 @@
 
   <div class="bars" aria-hidden="true"><i></i><i></i></div>
 
-  <!-- The one thing that never moves: the price, always in the same corner. -->
-  <a class="tag" href="#line">Price <b id="tagNow">$29</b></a>
-
   <main id="top">
 
-    <!-- Hero: the line, stacked. Each band is a section of the page. -->
+    <!-- Hero: the line, stacked. Each band stands for a section of the page. They are a picture, not links:
+         the one button here takes the reader a single step down, to the section right below. -->
     <section class="hero">
       <header class="top">
         <a class="mark" href="#top">Limen</a>
@@ -46,40 +44,40 @@
         <p class="hero-lead rise rv" style="--d:.5s">Limen shows a company which customers each plan leaves on the wrong side of it, then offers them a plan that fits.</p>
       </div>
 
-      <nav class="stack" aria-label="Sections of this page">
+      <div class="stack">
         <div class="folder" style="--k:0" data-lift="0.13">
-          <a class="sheet" href="#ask" style="--c:var(--moss);--ink:var(--bone);--pen:var(--bone);--tx:66%;--d:.34s">
+          <div class="sheet" style="--c:var(--moss);--ink:var(--bone);--pen:var(--bone);--tx:66%;--d:.34s">
             <span class="tab">Your price</span>
             <svg class="hd ppl rv" data-draw="row" data-n="3" data-seed="11" style="--px:14%" aria-hidden="true"></svg>
-          </a>
+          </div>
         </div>
         <div class="folder" style="--k:1" data-lift="0.09">
-          <a class="sheet" href="#more" style="--c:var(--bone-2);--ink:var(--night);--pen:var(--bone);--tx:38%;--d:.26s">
+          <div class="sheet" style="--c:var(--bone-2);--ink:var(--night);--pen:var(--bone);--tx:38%;--d:.26s">
             <span class="tab">A chatbot reads once</span>
             <svg class="hd ppl rv" data-draw="row" data-n="2" data-seed="23" style="--px:78%" aria-hidden="true"></svg>
-          </a>
+          </div>
         </div>
         <div class="folder" style="--k:2" data-lift="0.055">
-          <a class="sheet" href="#line" style="--c:var(--yellow);--ink:var(--night);--pen:var(--night);--tx:72%;--d:.18s">
+          <div class="sheet" style="--c:var(--yellow);--ink:var(--night);--pen:var(--night);--tx:72%;--d:.18s">
             <span class="tab">Move the price</span>
             <svg class="hd ppl rv" data-draw="row" data-n="5" data-seed="31" style="--px:8%" aria-hidden="true"></svg>
-          </a>
+          </div>
         </div>
         <div class="folder" style="--k:3" data-lift="0.025">
-          <a class="sheet" href="#how" style="--c:var(--bone);--ink:var(--night);--pen:var(--night);--tx:20%;--d:.1s">
+          <div class="sheet" style="--c:var(--bone);--ink:var(--night);--pen:var(--night);--tx:20%;--d:.1s">
             <span class="tab">How it works</span>
             <svg class="hd ppl rv" data-draw="row" data-n="4" data-seed="47" style="--px:56%" aria-hidden="true"></svg>
-          </a>
+          </div>
         </div>
         <div class="folder front" style="--k:4">
           <div class="sheet" style="--c:var(--olive);--ink:var(--bone);--pen:var(--night);--tx:5%;--d:.02s">
-            <a class="tab" href="#fit">Who a plan leaves out</a>
+            <span class="tab">Who a plan leaves out</span>
             <svg class="hd ppl rv" data-draw="row" data-n="2" data-seed="59" style="--px:84%" aria-hidden="true"></svg>
             <svg class="hd walker rv" data-draw="walker" data-seed="5" viewBox="0 0 30 46" aria-hidden="true"></svg>
-            <a class="btn" href="#line">Move the price</a>
+            <a class="btn" href="#fit">See who it leaves out</a>
           </div>
         </div>
-      </nav>
+      </div>
     </section>
 
     <!-- The problem. -->
@@ -195,12 +193,15 @@
         </div>
 
         <div class="tile tile-a">
-          <div class="ui ui-toggle" data-ui aria-hidden="true"><span class="tg"><i></i></span><b>Connected</b></div>
+          <div class="ui ui-toggle" data-ui aria-hidden="true">
+            <span class="tg"><i></i></span><b>Connected</b>
+            <ul><li>3 March<em>bills read</em></li><li>10 March<em>bills read</em></li><li>17 March<em>bills read</em></li></ul>
+          </div>
           <div class="cap"><h3>It stays connected</h3><p>It reads the new bills every week.</p></div>
         </div>
 
         <div class="tile tile-b">
-          <div class="ui ui-key" data-ui aria-hidden="true">Approve</div>
+          <div class="ui ui-key" data-ui aria-hidden="true"><b>Approve</b></div>
           <div class="cap"><h3>One click</h3><p>Nothing changes until you approve.</p></div>
         </div>
 
@@ -216,7 +217,7 @@
         </div>
 
         <div class="tile tile-e">
-          <div class="ui ui-status" data-ui aria-hidden="true"><span>Accepted</span><span>Kept my plan</span></div>
+          <ul class="ui ui-status" data-ui aria-hidden="true"><li>Accepted</li><li>Kept my plan</li><li>Accepted</li><li>Accepted</li><li>Kept my plan</li></ul>
           <div class="cap"><h3>Their choice</h3><p>Each customer takes the offer or keeps the plan they have.</p></div>
         </div>
 
@@ -227,7 +228,7 @@
         </div>
 
         <div class="tile tile-g">
-          <div class="ui ui-field" data-ui aria-hidden="true">Why did you leave?<i></i></div>
+          <div class="ui ui-field" data-ui aria-hidden="true"><b>Why did you leave?<i></i></b></div>
           <div class="cap"><h3>A few interviews</h3><p>An AI agent asks a small sample of customers why.</p></div>
         </div>
       </div>
@@ -241,7 +242,7 @@
       </div>
       <form class="ask-form" id="askForm" action="#line">
         <h2 class="display">Set my price at <span class="blank"><input id="askPrice" type="text" inputmode="numeric" autocomplete="off" aria-label="Your monthly price in dollars" placeholder="$29" maxlength="4"><svg class="hd rv" data-draw="ring" data-seed="38" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"></svg></span><br>and <button type="submit" class="ask-btn">show me.</button></h2>
-        <p class="ask-note">It takes you back to the sample crowd with your price on the line. Nothing is sent anywhere.</p>
+        <p class="ask-note" id="askNote" aria-live="polite">It checks your price against the sample crowd from earlier. Nothing is sent anywhere.</p>
       </form>
     </section>
   </main>

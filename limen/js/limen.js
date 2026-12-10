@@ -358,7 +358,6 @@
     range: $("#price"),
     title: $("#lineTitle"),
     sub: $("#lineSub"),
-    tag: $("#tagNow"),
   };
 
   function buildCrowd() {
@@ -401,7 +400,6 @@
     const out = price.figs.length - stay;
     ui.pline.style.setProperty("--y", yOf(p).toFixed(4));
     ui.ptag.textContent = `$${p}`;
-    if (ui.tag) ui.tag.textContent = `$${p}`;
     showOnRuler(p);
     ui.range.value = p;
     ui.range.setAttribute("aria-valuetext", `$${p} a month, ${out} left out`);
@@ -481,8 +479,9 @@
       e.preventDefault();
       const typed = parseInt($("#askPrice").value.replace(/[^0-9]/g, ""), 10);
       const target = Number.isNaN(typed) ? P_START : typed;
-      $("#line").scrollIntoView({ behavior: still ? "auto" : "smooth" });
-      setTimeout(() => glideTo(target), still ? 0 : 700);
+      // The answer appears under the sentence. The page stays where it is; the crowd further up takes the price too.
+      setPrice(target);
+      $("#askNote").textContent = `With the sample crowd, ${ui.title.textContent}. ${ui.sub.textContent} Nothing is sent anywhere.`;
     });
   }
 
@@ -510,8 +509,6 @@
   let drift = 1;
   let heroH = 0;
   let wide = "";
-  let yellowFrom = Infinity;
-  let yellowTo = -Infinity;
   let running = false;
 
   function measure() {
@@ -531,15 +528,6 @@
       o.h = b.height;
     }
     for (const g of gathers) g.top = g.el.getBoundingClientRect().top + sy;
-    // Where the ground under the corner tag is yellow: from the end of the second opening to the end of the crowd.
-    const wedge = $(".open-x");
-    const crowd = $(".line");
-    if (wedge && crowd) {
-      const w = wedge.getBoundingClientRect();
-      const l = crowd.getBoundingClientRect();
-      yellowFrom = w.top + sy + Math.max(1, w.height - vh) * 0.99;
-      yellowTo = l.bottom + sy - 36;
-    }
     // How far each stage of the bar sits from the first one: that is how far it has to slide out.
     for (const st of stages) {
       st.style.setProperty("--fx", `${-st.offsetLeft}px`);
@@ -562,7 +550,6 @@
     let moving = false;
 
     root.classList.toggle("past-hero", sy > heroH);
-    root.classList.toggle("on-yellow", sy >= yellowFrom && sy < yellowTo);
 
     if (!still) {
       // The folders widen to the full screen in the first stretch of scrolling.
