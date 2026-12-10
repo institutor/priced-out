@@ -608,6 +608,47 @@
   wirePrice();
   root.classList.add("fx");
 
+  // ---------- The hand-off from the loader ----------
+  // The loader's last field opens into five stripes that drop onto the folders, and its word goes up to the header.
+  // The stylesheet does the moving; this tells it where the folders and the header word are. It only takes part when
+  // it arrives while the loader is still counting. Later than that, or with motion turned down, the loader lifts by itself.
+  const loader = $(".loader");
+  let handing = false;
+  if (loader && !still) {
+    const clock = typeof loader.getAnimations === "function" ? $(".pane-2", loader).getAnimations()[0] : null;
+    const late = clock && typeof clock.currentTime === "number" ? clock.currentTime : performance.now();
+    const bands = $$(".bands i", loader);
+    const sheets = $$(".stack .sheet");
+    const word = $(".pane-3 .load-word", loader);
+    const mark = $(".mark");
+    if (late < 600 && bands.length && bands.length === sheets.length && word && mark) {
+      handing = true;
+      root.style.setProperty("--late", `${Math.round(late)}ms`);
+      root.classList.add("turn");
+      const aim = (withWord) => {
+        const box = loader.getBoundingClientRect();
+        bands.forEach((band, i) => {
+          const to = sheets[i].getBoundingClientRect();
+          band.style.setProperty("--x", `${(to.left + to.width / 2 - box.width / 2).toFixed(2)}px`);
+          band.style.setProperty("--y", `${(to.top - box.top).toFixed(2)}px`);
+          band.style.setProperty("--s", (to.width / box.width).toFixed(5));
+        });
+        if (!withWord) return;
+        const from = word.getBoundingClientRect();
+        const to = mark.getBoundingClientRect();
+        word.style.setProperty("--wx", `${(to.left + to.width / 2 - from.left - from.width / 2).toFixed(2)}px`);
+        word.style.setProperty("--wy", `${(to.top + to.height / 2 - from.top - from.height / 2).toFixed(2)}px`);
+        word.style.setProperty("--ws", (parseFloat(getComputedStyle(mark).fontSize) / parseFloat(getComputedStyle(word).fontSize)).toFixed(5));
+      };
+      aim(true);
+      // Once more just before each part sets off, in case the fonts or a restored scroll position moved things.
+      setTimeout(() => aim(true), Math.max(0, 860 - late));
+      setTimeout(() => aim(false), Math.max(0, 1100 - late));
+      bands[bands.length - 1].addEventListener("animationend", (e) => { if (e.animationName === "band-fall") ready(); });
+      setTimeout(() => ready(), 3400);
+    }
+  }
+
   // Drawings boil only while they are on screen.
   if (!still && "IntersectionObserver" in window) {
     const boil = new IntersectionObserver((entries) => {
@@ -635,10 +676,10 @@
     $$(".rv").forEach((el) => (arrive ? arrive.observe(el) : el.classList.add("in")));
   }
 
-  // The page starts as the loader begins to lift, so the folders rise while they are being uncovered.
+  // With the hand-off the page starts when the last stripe has landed. Without it, it starts as the loader lifts.
   const LIFT_AT = 740;
-  if (still || !$(".loader")) ready();
-  else setTimeout(ready, Math.max(0, LIFT_AT - performance.now()));
+  if (still || !loader) ready();
+  else if (!handing) setTimeout(ready, Math.max(0, LIFT_AT - performance.now()));
 
   addEventListener("scroll", kick, { passive: true });
   let resizeTimer = 0;
