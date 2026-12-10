@@ -228,21 +228,19 @@ body::after {
   z-index: 6;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
-  align-items: center;
+  align-items: baseline;
   padding: 22px var(--gutter);
 }
 .mark {
   grid-column: 2;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.6em;
   font: 700 var(--step-body)/1 var(--display);
   letter-spacing: -0.02em;
   text-transform: uppercase;
   text-decoration: none;
 }
-/* The logo stands on the same line as the word, and is drawn wider than the square tab icon, like the mark in the footer. */
-.logo { display: block; width: 2.5em; height: 1.5em; }
+/* The logo sits in the top left corner, standing on the same line as the word in the middle.
+   It is drawn wider than the square tab icon, like the mark in the footer. */
+.logo { grid-column: 1; justify-self: start; display: block; font-size: var(--step-body); width: 2.5em; height: 1.5em; }
 .logo rect:nth-child(1) { fill: var(--olive); }
 .logo rect:nth-child(2) { fill: var(--yellow); }
 .logo rect:nth-child(3) { fill: var(--moss); }
