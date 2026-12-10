@@ -390,7 +390,7 @@ a.sheet:focus-visible { outline-offset: -6px; }
 
 /* A small crowd under the two sentences. Mixed while nobody can tell them apart; as the field opens
    each person walks to their own group: paying for too much on the left, outgrown on the right. */
-.cast { position: absolute; inset: 0; pointer-events: none; --edge: 9vw; --gx: 3.9vw; --fh: 78px; --pad: max(2.4vw, 14px); --pen: var(--bone); --sw: 1.5; }
+.cast { position: absolute; inset: 0; pointer-events: none; --edge: 9vw; --gx: 3.9vw; --fh: clamp(44px, 5.4vw, 78px); --pad: max(2.4vw, 14px); --pen: var(--bone); --sw: 1.5; }
 .open-b .cast { --pen: var(--olive); }
 .cast .hd { position: absolute; left: 0; top: 0; }
 .cast .who {
