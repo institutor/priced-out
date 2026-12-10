@@ -683,33 +683,30 @@
   root.classList.add("fx");
 
   // ---------- The hand-off from the loader ----------
-  // The loader's last field opens into five stripes that drop onto the folders.
-  // The stylesheet does the moving; this tells it where the folders are. It only takes part when
+  // A line is drawn across the loader's last field and the field opens along it, onto the first screen.
+  // The stylesheet does the moving; this tells it where the folders begin. It only takes part when
   // it arrives while the loader is still counting. Later than that, or with motion turned down, the loader lifts by itself.
   const loader = $(".loader");
   let handing = false;
   if (loader && !still) {
     const clock = typeof loader.getAnimations === "function" ? $(".pane-2", loader).getAnimations()[0] : null;
     const late = clock && typeof clock.currentTime === "number" ? clock.currentTime : performance.now();
-    const bands = $$(".bands i", loader);
-    const sheets = $$(".stack .sheet");
-    if (late < 600 && bands.length && bands.length === sheets.length) {
+    const stack = $(".stack");
+    if (late < 600 && stack && $$(".cut").length === 2) {
       handing = true;
       root.style.setProperty("--late", `${Math.round(late)}ms`);
-      root.classList.add("turn");
+      // The line is drawn where the folders begin. A restored scroll position can put them somewhere else,
+      // and then the stylesheet's own height is used.
       const aim = () => {
         const box = loader.getBoundingClientRect();
-        bands.forEach((band, i) => {
-          const to = sheets[i].getBoundingClientRect();
-          band.style.setProperty("--x", `${(to.left + to.width / 2 - box.width / 2).toFixed(2)}px`);
-          band.style.setProperty("--y", `${(to.top - box.top).toFixed(2)}px`);
-          band.style.setProperty("--s", (to.width / box.width).toFixed(5));
-        });
+        const at = ((stack.getBoundingClientRect().top - box.top) / box.height) * 100;
+        if (at > 30 && at < 70) root.style.setProperty("--cut", `${at.toFixed(3)}%`);
+        else root.style.removeProperty("--cut");
       };
       aim();
-      // Once more just before the stripes set off, in case a restored scroll position moved things.
-      setTimeout(aim, Math.max(0, 1040 - late));
-      bands[bands.length - 1].addEventListener("animationend", (e) => { if (e.animationName === "band-fall") ready(); });
+      root.classList.add("turn");
+      setTimeout(aim, Math.max(0, 700 - late));
+      loader.addEventListener("animationend", (e) => { if (e.target === loader && e.animationName === "loader-part") ready(); });
       setTimeout(() => ready(), 3400);
     }
   }

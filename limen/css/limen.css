@@ -81,7 +81,7 @@ button, input { font: inherit; color: inherit; }
 .btn:focus-visible { outline: 0; background: var(--bone); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
 .btn-small { font-size: var(--step-small); padding: 0.95em 1.9em 0.85em; }
 
-/* ---------- Loader: two fields rise behind an uneven drawn edge, then the last field turns into the first screen ---------- */
+/* ---------- Loader: two fields rise behind an uneven drawn edge, then a line is drawn and the last field opens along it ---------- */
 
 @property --n { syntax: "<integer>"; initial-value: 0; inherits: false; }
 
@@ -97,11 +97,15 @@ button, input { font: inherit; color: inherit; }
   inset: 0;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
-  align-items: center;
+  /* The words stand just above the height where the folders begin on the first screen (--cut). */
+  grid-template-rows: calc(var(--cut, 51%) - 10px) 1fr;
+  align-items: end;
   padding: 0 var(--gutter);
   font: 700 var(--step-body)/1 var(--display);
   letter-spacing: -0.01em;
 }
+/* The small words share the big word's baseline. */
+.load-label, .load-count { margin-bottom: calc((var(--step-display) - var(--step-body)) * 0.14); }
 .load-word { font-size: var(--step-display); letter-spacing: -0.035em; text-transform: uppercase; }
 .load-count { justify-self: end; font-variant-numeric: tabular-nums; counter-reset: n var(--n); animation: count 0.8s linear 0.06s both; }
 .load-count::after { content: "$" counter(n); }
@@ -129,34 +133,42 @@ button, input { font: inherit; color: inherit; }
 @keyframes crest-rise { from { transform: translateY(100%); } to { transform: translateY(-8%); } }
 @keyframes count { to { --n: 29; } }
 
-/* The hand-off, with the script running (html.turn). Five stripes in the folders' colours slide in over the last
-   field from the two sides, the middle one first, and cover the loader's word. They then drop and narrow until each one lies exactly
-   on its folder, uncovering the header and the headline where they already stand, and the loader steps aside
-   (html.ready). Nothing travels from the loader to the page.
-   The script measures where the folders are and passes that in as --x, --y and --s. --late is how far into the
-   loader the script arrived, so both run on one clock.
+/* The hand-off, with the script running (html.turn). A yellow line is drawn under the loader's words, at the height
+   where the folders begin on the first screen. The loading screen then opens along that line, upwards and
+   downwards, and the first screen is what it opens onto: the headline above the line, the folders rising below it.
+   Nothing travels from the loader to the page.
+   The script measures where the folders begin and passes it in as --cut. --late is how far into the loader the
+   script arrived, so both run on one clock.
    Without the script none of this shows and the loader lifts away by itself. */
-.bands { display: none; }
-.turn .loader { animation: none; }
-.turn.ready .loader { visibility: hidden; }
+.cut { display: none; }
+.turn .loader { animation: loader-part 0.8s cubic-bezier(0.7, 0, 0.2, 1) calc(1.16s - var(--late, 0s)) forwards; }
+.turn.ready .loader, .turn.ready .cut { visibility: hidden; }
 .turn .crest-3 { display: none; }
-/* Once the stripes cover the screen the loader's own fields go, so the stripes uncover the page as they drop. */
-.turn .pane-0 { animation: loader-off 0s linear calc(1.33s - var(--late, 0s)) forwards; }
-.turn .pane-1 { animation: tide-1 0.36s var(--ease-io) 0.1s both, loader-off 0s linear calc(1.33s - var(--late, 0s)) forwards; }
-.turn .pane-2 { animation: tide-2 0.36s var(--ease-io) 0.4s both, loader-off 0s linear calc(1.33s - var(--late, 0s)) forwards; }
-.turn .bands { display: block; position: absolute; inset: 0; }
-.bands i { position: absolute; inset: 0; background: var(--c); transform-origin: 50% 0; transform: translate3d(0, calc(var(--k) * 20%), 0); }
-.turn .bands i {
-  animation:
-    band-in 0.46s var(--ease-out) calc(0.76s + var(--o) * 0.06s - var(--late, 0s)) both,
-    band-whole 0s linear calc(1.33s - var(--late, 0s)) both,
-    band-fall 0.66s cubic-bezier(0.7, 0, 0.2, 1) calc(1.34s + var(--k) * 0.04s - var(--late, 0s)) both;
+.turn .cut {
+  display: block;
+  position: fixed;
+  left: 0;
+  /* Moved by top, not by transform, so each line is worked out in the same step as the edge it rides
+     and the two can never come apart. */
+  top: calc(var(--cut, 51%) - 50%);
+  z-index: 101;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
+.cut polyline { fill: none; stroke: var(--yellow); stroke-width: 5px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.turn .cut-a { animation: cut-draw 0.36s var(--ease-io) calc(0.78s - var(--late, 0s)) both, cut-up 0.8s cubic-bezier(0.7, 0, 0.2, 1) calc(1.16s - var(--late, 0s)) forwards; }
+.turn .cut-b { animation: cut-draw 0.36s var(--ease-io) calc(0.78s - var(--late, 0s)) both, cut-down 0.8s cubic-bezier(0.7, 0, 0.2, 1) calc(1.16s - var(--late, 0s)) forwards; }
 
-@keyframes band-in { from { translate: var(--from, -101%) 0; } to { translate: 0 0; } }
-/* Each stripe is a full sheet that reaches the bottom of the screen. While it slides in only its top fifth shows. */
-@keyframes band-whole { from { clip-path: inset(0 0 80% 0); } to { clip-path: inset(0 0 0 0); } }
-@keyframes band-fall { to { transform: translate3d(var(--x, 0px), var(--y, 100vh), 0) scaleX(var(--s, 1)); } }
+@keyframes cut-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+/* The line sits at the middle of its own box, so these carry it to 7% past the top and 7% past the bottom. */
+@keyframes cut-up { to { top: -57%; } }
+@keyframes cut-down { to { top: 57%; } }
+/* The loader as two pieces that share the line as their edge, and move apart until both are off the screen. */
+@keyframes loader-part {
+  from { clip-path: polygon(0 0, 100% 0, 100.0% calc(var(--cut, 51%) + 0.22%), 96.88% calc(var(--cut, 51%) + 0.32%), 93.75% calc(var(--cut, 51%) + 0.51%), 90.62% calc(var(--cut, 51%) + 0.59%), 87.5% calc(var(--cut, 51%) + 0.41%), 84.38% calc(var(--cut, 51%) + 0.17%), 81.25% calc(var(--cut, 51%) + 0.09%), 78.12% calc(var(--cut, 51%) + 0.13%), 75.0% calc(var(--cut, 51%) + 0.07%), 71.88% calc(var(--cut, 51%) - 0.05%), 68.75% calc(var(--cut, 51%) - 0.03%), 65.62% calc(var(--cut, 51%) + 0.12%), 62.5% calc(var(--cut, 51%) + 0.14%), 59.38% calc(var(--cut, 51%) - 0.07%), 56.25% calc(var(--cut, 51%) - 0.29%), 53.12% calc(var(--cut, 51%) - 0.35%), 50.0% calc(var(--cut, 51%) - 0.37%), 46.88% calc(var(--cut, 51%) - 0.49%), 43.75% calc(var(--cut, 51%) - 0.58%), 40.62% calc(var(--cut, 51%) - 0.43%), 37.5% calc(var(--cut, 51%) - 0.12%), 34.38% calc(var(--cut, 51%) + 0.08%), 31.25% calc(var(--cut, 51%) + 0.1%), 28.12% calc(var(--cut, 51%) + 0.15%), 25.0% calc(var(--cut, 51%) + 0.28%), 21.88% calc(var(--cut, 51%) + 0.32%), 18.75% calc(var(--cut, 51%) + 0.17%), 15.62% calc(var(--cut, 51%) + 0.03%), 12.5% calc(var(--cut, 51%) + 0.11%), 9.38% calc(var(--cut, 51%) + 0.29%), 6.25% calc(var(--cut, 51%) + 0.34%), 3.12% calc(var(--cut, 51%) + 0.29%), 0.0% calc(var(--cut, 51%) + 0.32%), 0.0% calc(var(--cut, 51%) + 0.32%), 3.12% calc(var(--cut, 51%) + 0.29%), 6.25% calc(var(--cut, 51%) + 0.34%), 9.38% calc(var(--cut, 51%) + 0.29%), 12.5% calc(var(--cut, 51%) + 0.11%), 15.62% calc(var(--cut, 51%) + 0.03%), 18.75% calc(var(--cut, 51%) + 0.17%), 21.88% calc(var(--cut, 51%) + 0.32%), 25.0% calc(var(--cut, 51%) + 0.28%), 28.12% calc(var(--cut, 51%) + 0.15%), 31.25% calc(var(--cut, 51%) + 0.1%), 34.38% calc(var(--cut, 51%) + 0.08%), 37.5% calc(var(--cut, 51%) - 0.12%), 40.62% calc(var(--cut, 51%) - 0.43%), 43.75% calc(var(--cut, 51%) - 0.58%), 46.88% calc(var(--cut, 51%) - 0.49%), 50.0% calc(var(--cut, 51%) - 0.37%), 53.12% calc(var(--cut, 51%) - 0.35%), 56.25% calc(var(--cut, 51%) - 0.29%), 59.38% calc(var(--cut, 51%) - 0.07%), 62.5% calc(var(--cut, 51%) + 0.14%), 65.62% calc(var(--cut, 51%) + 0.12%), 68.75% calc(var(--cut, 51%) - 0.03%), 71.88% calc(var(--cut, 51%) - 0.05%), 75.0% calc(var(--cut, 51%) + 0.07%), 78.12% calc(var(--cut, 51%) + 0.13%), 81.25% calc(var(--cut, 51%) + 0.09%), 84.38% calc(var(--cut, 51%) + 0.17%), 87.5% calc(var(--cut, 51%) + 0.41%), 90.62% calc(var(--cut, 51%) + 0.59%), 93.75% calc(var(--cut, 51%) + 0.51%), 96.88% calc(var(--cut, 51%) + 0.32%), 100.0% calc(var(--cut, 51%) + 0.22%), 100% 100%, 0 100%); }
+  to { clip-path: polygon(0 0, 100% 0, 100.0% calc(-7% + 0.22%), 96.88% calc(-7% + 0.32%), 93.75% calc(-7% + 0.51%), 90.62% calc(-7% + 0.59%), 87.5% calc(-7% + 0.41%), 84.38% calc(-7% + 0.17%), 81.25% calc(-7% + 0.09%), 78.12% calc(-7% + 0.13%), 75.0% calc(-7% + 0.07%), 71.88% calc(-7% - 0.05%), 68.75% calc(-7% - 0.03%), 65.62% calc(-7% + 0.12%), 62.5% calc(-7% + 0.14%), 59.38% calc(-7% - 0.07%), 56.25% calc(-7% - 0.29%), 53.12% calc(-7% - 0.35%), 50.0% calc(-7% - 0.37%), 46.88% calc(-7% - 0.49%), 43.75% calc(-7% - 0.58%), 40.62% calc(-7% - 0.43%), 37.5% calc(-7% - 0.12%), 34.38% calc(-7% + 0.08%), 31.25% calc(-7% + 0.1%), 28.12% calc(-7% + 0.15%), 25.0% calc(-7% + 0.28%), 21.88% calc(-7% + 0.32%), 18.75% calc(-7% + 0.17%), 15.62% calc(-7% + 0.03%), 12.5% calc(-7% + 0.11%), 9.38% calc(-7% + 0.29%), 6.25% calc(-7% + 0.34%), 3.12% calc(-7% + 0.29%), 0.0% calc(-7% + 0.32%), 0.0% calc(107% + 0.32%), 3.12% calc(107% + 0.29%), 6.25% calc(107% + 0.34%), 9.38% calc(107% + 0.29%), 12.5% calc(107% + 0.11%), 15.62% calc(107% + 0.03%), 18.75% calc(107% + 0.17%), 21.88% calc(107% + 0.32%), 25.0% calc(107% + 0.28%), 28.12% calc(107% + 0.15%), 31.25% calc(107% + 0.1%), 34.38% calc(107% + 0.08%), 37.5% calc(107% - 0.12%), 40.62% calc(107% - 0.43%), 43.75% calc(107% - 0.58%), 46.88% calc(107% - 0.49%), 50.0% calc(107% - 0.37%), 53.12% calc(107% - 0.35%), 56.25% calc(107% - 0.29%), 59.38% calc(107% - 0.07%), 62.5% calc(107% + 0.14%), 65.62% calc(107% + 0.12%), 68.75% calc(107% - 0.03%), 71.88% calc(107% - 0.05%), 75.0% calc(107% + 0.07%), 78.12% calc(107% + 0.13%), 81.25% calc(107% + 0.09%), 84.38% calc(107% + 0.17%), 87.5% calc(107% + 0.41%), 90.62% calc(107% + 0.59%), 93.75% calc(107% + 0.51%), 96.88% calc(107% + 0.32%), 100.0% calc(107% + 0.22%), 100% 100%, 0 100%); }
+}
 @keyframes loader-off { to { visibility: hidden; } }
 @keyframes tide-1 { from { clip-path: polygon(0.0% 102.32%, 3.12% 102.36%, 6.25% 102.07%, 9.38% 102.06%, 12.5% 101.32%, 15.62% 101.35%, 18.75% 101.23%, 21.88% 101.87%, 25.0% 103.13%, 28.12% 104.58%, 31.25% 105.07%, 34.38% 105.71%, 37.5% 106.06%, 40.62% 105.95%, 43.75% 105.2%, 46.88% 104.69%, 50.0% 104.97%, 53.12% 104.42%, 56.25% 105.15%, 59.38% 104.74%, 62.5% 104.25%, 65.62% 103.43%, 68.75% 102.51%, 71.88% 101.84%, 75.0% 100.68%, 78.12% 100.77%, 81.25% 101.15%, 84.38% 101.65%, 87.5% 102.54%, 90.62% 102.78%, 93.75% 103.05%, 96.88% 103.16%, 100.0% 103.45%, 100% 130%, 0 130%); } to { clip-path: polygon(0.0% -5.68%, 3.12% -5.64%, 6.25% -5.93%, 9.38% -5.94%, 12.5% -6.68%, 15.62% -6.65%, 18.75% -6.77%, 21.88% -6.13%, 25.0% -4.87%, 28.12% -3.42%, 31.25% -2.93%, 34.38% -2.29%, 37.5% -1.94%, 40.62% -2.05%, 43.75% -2.8%, 46.88% -3.31%, 50.0% -3.03%, 53.12% -3.58%, 56.25% -2.85%, 59.38% -3.26%, 62.5% -3.75%, 65.62% -4.57%, 68.75% -5.49%, 71.88% -6.16%, 75.0% -7.32%, 78.12% -7.23%, 81.25% -6.85%, 84.38% -6.35%, 87.5% -5.46%, 90.62% -5.22%, 93.75% -4.95%, 96.88% -4.84%, 100.0% -4.55%, 100% 130%, 0 130%); } }
 @keyframes tide-2 { from { clip-path: polygon(0.0% 103.2%, 3.12% 102.27%, 6.25% 101.15%, 9.38% 101.26%, 12.5% 101.92%, 15.62% 102.26%, 18.75% 102.13%, 21.88% 101.69%, 25.0% 101.58%, 28.12% 102.52%, 31.25% 103.91%, 34.38% 105.44%, 37.5% 105.83%, 40.62% 105.52%, 43.75% 104.97%, 46.88% 104.76%, 50.0% 104.74%, 53.12% 105.33%, 56.25% 105.39%, 59.38% 104.36%, 62.5% 102.76%, 65.62% 101.85%, 68.75% 101.22%, 71.88% 101.2%, 75.0% 102.09%, 78.12% 102.37%, 81.25% 102.81%, 84.38% 102.46%, 87.5% 102.41%, 90.62% 103.25%, 93.75% 104.08%, 96.88% 105.64%, 100.0% 106.43%, 100% 130%, 0 130%); } to { clip-path: polygon(0.0% -4.8%, 3.12% -5.73%, 6.25% -6.85%, 9.38% -6.74%, 12.5% -6.08%, 15.62% -5.74%, 18.75% -5.87%, 21.88% -6.31%, 25.0% -6.42%, 28.12% -5.48%, 31.25% -4.09%, 34.38% -2.56%, 37.5% -2.17%, 40.62% -2.48%, 43.75% -3.03%, 46.88% -3.24%, 50.0% -3.26%, 53.12% -2.67%, 56.25% -2.61%, 59.38% -3.64%, 62.5% -5.24%, 65.62% -6.15%, 68.75% -6.78%, 71.88% -6.8%, 75.0% -5.91%, 78.12% -5.63%, 81.25% -5.19%, 84.38% -5.54%, 87.5% -5.59%, 90.62% -4.75%, 93.75% -3.92%, 96.88% -2.36%, 100.0% -1.57%, 100% 130%, 0 130%); } }
@@ -246,9 +258,9 @@ body::after {
 .w, .c, .act { display: inline-block; }
 .w { white-space: nowrap; }
 
-/* First screen: the words hang crooked, then drop onto one line as the stripes clear them. */
+/* First screen: the words hang crooked, then drop onto one line as the loader opens over them. */
 .title .w { transform-origin: 18% 100%; }
-.turn .title .w { animation: tumble 0.8s cubic-bezier(0.34, 1.4, 0.5, 1) calc(1.62s + var(--i) * 0.07s - var(--late, 0s)) backwards; }
+.turn .title .w { animation: tumble 0.8s cubic-bezier(0.34, 1.4, 0.5, 1) calc(1.5s + var(--i) * 0.07s - var(--late, 0s)) backwards; }
 @keyframes tumble { from { transform: translate3d(0, var(--jy, -0.3em), 0) rotate(var(--jr, -6deg)); } }
 
 /* "Too much" comes in too big and shrinks to size. "Outgrown it" comes in small and keeps growing. */
@@ -328,7 +340,7 @@ body::after {
 .logo rect:nth-child(3) { fill: var(--moss); --i: 2; }
 .logo rect:nth-child(4) { fill: var(--bone); --i: 3; }
 .logo rect:nth-child(5) { fill: var(--bone-2); --i: 4; }
-.turn .logo rect { animation: block-up 0.5s var(--ease-out) calc(1.58s + var(--i) * 0.05s - var(--late, 0s)) backwards; }
+.turn .logo rect { animation: block-up 0.5s var(--ease-out) calc(1.66s + var(--i) * 0.05s - var(--late, 0s)) backwards; }
 @keyframes block-up { from { transform: scaleY(0); } }
 
 .hero-copy { position: relative; z-index: 3; padding: clamp(92px, 12vh, 122px) var(--gutter) 0; }
@@ -392,6 +404,9 @@ body::after {
 .folder.front .btn { position: absolute; left: 32px; top: 32px; }
 
 /* The folders lie still under the loader and its stripes land on them. Their tabs and the button come out after that. */
+/* The folders slide up into place, the back one first, as the lower half of the loader drops away. */
+.turn .sheet { animation: sheet-up 0.8s var(--ease-out) calc(1.26s + var(--k) * 0.06s - var(--late, 0s)) backwards; }
+@keyframes sheet-up { from { transform: translate3d(0, 46vh, 0); } }
 .turn:not(.ready) .tab { clip-path: polygon(14px 100%, calc(100% - 14px) 100%, 100% 100%, 0 100%); }
 .turn.ready .tab { animation: tab-up 0.42s var(--ease-out) calc(var(--k) * 0.05s) backwards; }
 .turn:not(.ready) .folder.front .btn { opacity: 0; }
@@ -829,9 +844,9 @@ body::after {
   .cast { --edge: 10vw; --gx: 5.6vw; --fh: 42px; --sw: 1.9; }
   .fx .ruler { --u: 9vw; }
   .cross-l + .cross-l { margin-left: calc(3vw + 0.5em); }
-  .load-label, .load-count { align-self: end; padding-bottom: 28px; }
+  .load-label, .load-count { align-self: end; margin-bottom: 0; padding-bottom: 28px; }
   .load-word { grid-column: 1 / -1; grid-row: 1; justify-self: center; }
-  .pane { grid-template-rows: 1fr; }
+  .pane { grid-template-rows: calc(var(--cut, 51%) - 6px) 1fr; }
 
 
   .how h2 { margin-bottom: 40px; }
@@ -879,7 +894,7 @@ body::after {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .loader, .crests, body::after { display: none; }
+  .loader, .crests, .cut, body::after { display: none; }
   .bars i { transition: none; }
   .hd.live .fr, .walker, .ui-field i { animation: none; }
   .fx .rise { opacity: 1; transform: none; transition: none; }
