@@ -264,6 +264,35 @@
   }
 
   /* ------------------------------------------------------------------
+     The crowd in the first pinned scene. Twelve people, six of each kind,
+     standing mixed. The stylesheet walks each one to their own group as
+     the scene opens; here they are only drawn and given their places.
+     ------------------------------------------------------------------ */
+
+  function buildCast() {
+    const order = [0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0]; // 0 pays for too much, 1 has outgrown the plan
+    const lay = rng(77);
+    const seen = [0, 0];
+    const people = order.map((side, m) => ({
+      side, m, k: seen[side]++, wait: (lay() * 0.36).toFixed(3), j: Math.round((lay() - 0.5) * 30), s: 1.04 + lay() * 0.18,
+    }));
+    for (const host of $$(".cast")) {
+      people.forEach((p, i) => {
+        const svg = make("svg", { class: "hd who", viewBox: "0 0 30 46" });
+        svg.style.cssText = `--m:${p.m};--k:${p.k};--side:${p.side};--w:${p.wait};--j:${p.j}`;
+        for (let f = 0; f < 3; f++) svg.appendChild(frame((pen) => person(pen, 15, 44, p.s, p.side ? "up" : "stand"), 900 + i, f));
+        host.appendChild(svg);
+      });
+      for (const side of [0, 1]) {
+        const loop = make("svg", { class: "hd loop", viewBox: "0 0 200 100", preserveAspectRatio: "none" });
+        loop.style.setProperty("--side", side);
+        for (let f = 0; f < 3; f++) loop.appendChild(frame(drawings.ring, 950 + side, f, {}));
+        host.appendChild(loop);
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------------
      The price line. Sample data: the most each invented person said
      they would pay each month.
      ------------------------------------------------------------------ */
@@ -540,6 +569,7 @@
      ------------------------------------------------------------------ */
 
   $$("svg[data-draw]").forEach(render);
+  buildCast();
   wirePrice();
   root.classList.add("fx");
 
