@@ -129,8 +129,8 @@ button, input { font: inherit; color: inherit; }
 @keyframes crest-rise { from { transform: translateY(100%); } to { transform: translateY(-8%); } }
 @keyframes count { to { --n: 29; } }
 
-/* The hand-off, with the script running (html.turn). The last field opens along its middle line into five stripes in
-   the folders' colours, which cover the loader's word. The stripes then drop and narrow until each one lies exactly
+/* The hand-off, with the script running (html.turn). Five stripes in the folders' colours slide in over the last
+   field from the two sides, the middle one first, and cover the loader's word. They then drop and narrow until each one lies exactly
    on its folder, uncovering the header and the headline where they already stand, and the loader steps aside
    (html.ready). Nothing travels from the loader to the page.
    The script measures where the folders are and passes that in as --x, --y and --s. --late is how far into the
@@ -141,14 +141,21 @@ button, input { font: inherit; color: inherit; }
 .turn.ready .loader { visibility: hidden; }
 .turn .crest-3 { display: none; }
 /* Once the stripes cover the screen the loader's own fields go, so the stripes uncover the page as they drop. */
-.turn .pane-0 { animation: loader-off 0s linear calc(1.07s - var(--late, 0s)) forwards; }
-.turn .pane-1 { animation: tide-1 0.36s var(--ease-io) 0.1s both, loader-off 0s linear calc(1.07s - var(--late, 0s)) forwards; }
-.turn .pane-2 { animation: tide-2 0.36s var(--ease-io) 0.4s both, loader-off 0s linear calc(1.07s - var(--late, 0s)) forwards; }
-.turn .bands { display: block; position: absolute; inset: 0; animation: line-open 0.3s var(--ease-io) calc(0.76s - var(--late, 0s)) both; }
+.turn .pane-0 { animation: loader-off 0s linear calc(1.33s - var(--late, 0s)) forwards; }
+.turn .pane-1 { animation: tide-1 0.36s var(--ease-io) 0.1s both, loader-off 0s linear calc(1.33s - var(--late, 0s)) forwards; }
+.turn .pane-2 { animation: tide-2 0.36s var(--ease-io) 0.4s both, loader-off 0s linear calc(1.33s - var(--late, 0s)) forwards; }
+.turn .bands { display: block; position: absolute; inset: 0; }
 .bands i { position: absolute; inset: 0; background: var(--c); transform-origin: 50% 0; transform: translate3d(0, calc(var(--k) * 20%), 0); }
-.turn .bands i { animation: band-fall 0.68s cubic-bezier(0.7, 0, 0.2, 1) calc(1.08s + var(--k) * 0.04s - var(--late, 0s)) both; }
+.turn .bands i {
+  animation:
+    band-in 0.46s var(--ease-out) calc(0.76s + var(--o) * 0.06s - var(--late, 0s)) both,
+    band-whole 0s linear calc(1.33s - var(--late, 0s)) both,
+    band-fall 0.66s cubic-bezier(0.7, 0, 0.2, 1) calc(1.34s + var(--k) * 0.04s - var(--late, 0s)) both;
+}
 
-@keyframes line-open { from { clip-path: inset(50% 0 50% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes band-in { from { translate: var(--from, -101%) 0; } to { translate: 0 0; } }
+/* Each stripe is a full sheet that reaches the bottom of the screen. While it slides in only its top fifth shows. */
+@keyframes band-whole { from { clip-path: inset(0 0 80% 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes band-fall { to { transform: translate3d(var(--x, 0px), var(--y, 100vh), 0) scaleX(var(--s, 1)); } }
 @keyframes loader-off { to { visibility: hidden; } }
 @keyframes tide-1 { from { clip-path: polygon(0.0% 102.32%, 3.12% 102.36%, 6.25% 102.07%, 9.38% 102.06%, 12.5% 101.32%, 15.62% 101.35%, 18.75% 101.23%, 21.88% 101.87%, 25.0% 103.13%, 28.12% 104.58%, 31.25% 105.07%, 34.38% 105.71%, 37.5% 106.06%, 40.62% 105.95%, 43.75% 105.2%, 46.88% 104.69%, 50.0% 104.97%, 53.12% 104.42%, 56.25% 105.15%, 59.38% 104.74%, 62.5% 104.25%, 65.62% 103.43%, 68.75% 102.51%, 71.88% 101.84%, 75.0% 100.68%, 78.12% 100.77%, 81.25% 101.15%, 84.38% 101.65%, 87.5% 102.54%, 90.62% 102.78%, 93.75% 103.05%, 96.88% 103.16%, 100.0% 103.45%, 100% 130%, 0 130%); } to { clip-path: polygon(0.0% -5.68%, 3.12% -5.64%, 6.25% -5.93%, 9.38% -5.94%, 12.5% -6.68%, 15.62% -6.65%, 18.75% -6.77%, 21.88% -6.13%, 25.0% -4.87%, 28.12% -3.42%, 31.25% -2.93%, 34.38% -2.29%, 37.5% -1.94%, 40.62% -2.05%, 43.75% -2.8%, 46.88% -3.31%, 50.0% -3.03%, 53.12% -3.58%, 56.25% -2.85%, 59.38% -3.26%, 62.5% -3.75%, 65.62% -4.57%, 68.75% -5.49%, 71.88% -6.16%, 75.0% -7.32%, 78.12% -7.23%, 81.25% -6.85%, 84.38% -6.35%, 87.5% -5.46%, 90.62% -5.22%, 93.75% -4.95%, 96.88% -4.84%, 100.0% -4.55%, 100% 130%, 0 130%); } }
@@ -233,6 +240,58 @@ body::after {
   transition: opacity 0.6s ease var(--d, 0s), transform 0.9s var(--ease-out) var(--d, 0s);
 }
 
+/* ---------- Big text: each headline moves in a way of its own ----------
+   The script cuts a headline marked data-move into words (.w), or letters (.c) where the move needs them,
+   and numbers them with --i out of --n. Without the script the headlines are plain text. */
+.w, .c, .act { display: inline-block; }
+.w { white-space: nowrap; }
+
+/* First screen: the words hang crooked, then drop onto one line as the stripes clear them. */
+.title .w { transform-origin: 18% 100%; }
+.turn .title .w { animation: tumble 0.8s cubic-bezier(0.34, 1.4, 0.5, 1) calc(1.62s + var(--i) * 0.07s - var(--late, 0s)) backwards; }
+@keyframes tumble { from { transform: translate3d(0, var(--jy, -0.3em), 0) rotate(var(--jr, -6deg)); } }
+
+/* "Too much" comes in too big and shrinks to size. "Outgrown it" comes in small and keeps growing. */
+.act { transform-origin: 0 84%; will-change: transform; }
+
+/* "Neither one tells you": on each line the words pull apart as the line opens beneath them.
+   --sd is -1 for every other piece and 1 for the rest. */
+.open-y .open-a .w { transform: translate3d(calc(var(--sd) * var(--p, 0) * 9vw), 0, 0); }
+
+/* "Limen finds both": its letters come from above and from below the line, and meet on it. */
+.open-y .open-b .c {
+  --q: clamp(0, (var(--p, 1) - 0.12) / 0.6, 1);
+  transform: translate3d(calc((var(--i) - (var(--n) - 1) / 2) * (1 - var(--q)) * 0.45vw), calc(var(--sd) * (1 - var(--q)) * 0.85em), 0);
+}
+
+/* "One click a month": one word lands with each click. */
+.how h2 .w { transform-origin: 0 70%; }
+.fx .how h2:not(.in) .w { opacity: 0; }
+.fx .how h2.in .w { animation: click-in 0.34s cubic-bezier(0.2, 1.5, 0.4, 1) calc(0.1s + var(--i) * 0.22s) backwards; }
+@keyframes click-in { from { opacity: 0; transform: scale(1.5); } 25% { opacity: 1; } }
+
+/* "Every price draws a line": the words slip onto a slope as the slanted field opens. */
+.open-x .open-a .w { transform-origin: 0 100%; transform: translate3d(0, calc(var(--i) * var(--p, 0) * 0.2em), 0) rotate(calc(var(--p, 0) * 4deg)); }
+
+/* "Now move it": two words wait, and the last one is moved into its place as the field widens. */
+.open-x .open-b .w:last-of-type { transform: translate3d(calc((1 - clamp(0, (var(--p, 1) - 0.3) / 0.6, 1)) * 30vw), 0, 0); }
+
+/* "$29 leaves 19 out": the two numbers tick over like a counter. The script moves them. */
+.num { display: inline-block; }
+
+/* "A chatbot reads once": the words turn up one after another, like the tiles around them. */
+.tile-head h2 .w { transform-origin: 50% 100%; }
+.fx .tile-head h2:not(.in) .w { opacity: 0; }
+.fx .tile-head h2.in .w { animation: flip-up 0.7s var(--ease-out) calc(0.15s + var(--i) * 0.14s) backwards; }
+@keyframes flip-up { from { opacity: 0; transform: perspective(700px) rotateX(-88deg); } 30% { opacity: 1; } }
+
+/* "Set my price at": each word drops and sets. */
+.fx .ask-form h2:not(.in) :is(.w, .blank, .ask-btn) { opacity: 0; }
+.fx .ask-form h2.in .w { animation: set-down 0.55s cubic-bezier(0.34, 1.5, 0.6, 1) calc(var(--i) * 0.1s) backwards; }
+.fx .ask-form h2.in .blank { animation: set-down 0.55s cubic-bezier(0.34, 1.5, 0.6, 1) 0.36s backwards; }
+.fx .ask-form h2.in .ask-btn { animation: set-down 0.55s cubic-bezier(0.34, 1.5, 0.6, 1) 0.56s backwards; }
+@keyframes set-down { from { opacity: 0; transform: translate3d(0, -0.7em, 0); } 40% { opacity: 1; } }
+
 /* ---------- Hero ---------- */
 
 .hero {
@@ -269,7 +328,7 @@ body::after {
 .logo rect:nth-child(3) { fill: var(--moss); --i: 2; }
 .logo rect:nth-child(4) { fill: var(--bone); --i: 3; }
 .logo rect:nth-child(5) { fill: var(--bone-2); --i: 4; }
-.turn .logo rect { animation: block-up 0.5s var(--ease-out) calc(1.34s + var(--i) * 0.05s - var(--late, 0s)) backwards; }
+.turn .logo rect { animation: block-up 0.5s var(--ease-out) calc(1.58s + var(--i) * 0.05s - var(--late, 0s)) backwards; }
 @keyframes block-up { from { transform: scaleY(0); } }
 
 .hero-copy { position: relative; z-index: 3; padding: clamp(92px, 12vh, 122px) var(--gutter) 0; }
@@ -824,6 +883,7 @@ body::after {
   .bars i { transition: none; }
   .hd.live .fr, .walker, .ui-field i { animation: none; }
   .fx .rise { opacity: 1; transform: none; transition: none; }
+  .fx .w, .fx .c, .fx .act, .fx .ask-form h2 :is(.blank, .ask-btn) { opacity: 1 !important; transform: none !important; animation: none !important; }
   .ruler-at, .ruler-mark { transition: none; }
   .fx .hero-copy { position: relative; z-index: 3; }
   .stage { transform: none; }

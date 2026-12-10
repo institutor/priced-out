@@ -21,8 +21,9 @@
     <div class="pane pane-0"><span class="load-label">Setting the price</span><span class="load-word">Limen</span><span class="load-count"></span></div>
     <div class="pane pane-1"><span class="load-label">Setting the price</span><span class="load-word">Limen</span><span class="load-count"></span></div>
     <div class="pane pane-2"><span class="load-label">Setting the price</span><span class="load-word">Limen</span><span class="load-count"></span></div>
-    <!-- The hand-off. Five stripes in the folders' colours open along the middle line, over the word, then drop onto the folders. -->
-    <div class="bands"><i style="--k:0;--c:var(--moss)"></i><i style="--k:1;--c:var(--bone-2)"></i><i style="--k:2;--c:var(--yellow)"></i><i style="--k:3;--c:var(--bone)"></i><i style="--k:4;--c:var(--olive)"></i></div>
+    <!-- The hand-off. Five stripes in the folders' colours slide in from the two sides, the middle one first,
+         over the word, then drop onto the folders. --o is the order they come in, --from the side they come from. -->
+    <div class="bands"><i style="--k:0;--o:2;--from:-101%;--c:var(--moss)"></i><i style="--k:1;--o:1;--from:101%;--c:var(--bone-2)"></i><i style="--k:2;--o:0;--from:-101%;--c:var(--yellow)"></i><i style="--k:3;--o:1;--from:101%;--c:var(--bone)"></i><i style="--k:4;--o:2;--from:-101%;--c:var(--olive)"></i></div>
   </div>
   <div class="crests" aria-hidden="true">
     <svg class="crest crest-1" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="0.0,2.32 3.12,2.36 6.25,2.07 9.38,2.06 12.5,1.32 15.62,1.35 18.75,1.23 21.88,1.87 25.0,3.13 28.12,4.58 31.25,5.07 34.38,5.71 37.5,6.06 40.62,5.95 43.75,5.2 46.88,4.69 50.0,4.97 53.12,4.42 56.25,5.15 59.38,4.74 62.5,4.25 65.62,3.43 68.75,2.51 71.88,1.84 75.0,0.68 78.12,0.77 81.25,1.15 84.38,1.65 87.5,2.54 90.62,2.78 93.75,3.05 96.88,3.16 100.0,3.45"/><polyline points="0.0,2.55 3.12,3.02 6.25,2.68 9.38,2.36 12.5,1.77 15.62,1.77 18.75,1.77 21.88,2.49 25.0,3.34 28.12,4.75 31.25,5.72 34.38,6.12 37.5,6.67 40.62,6.1 43.75,5.62 46.88,5.27 50.0,5.26 53.12,5.14 56.25,5.84 59.38,4.91 62.5,4.42 65.62,3.9 68.75,3.22 71.88,2.22 75.0,0.96 78.12,1.17 81.25,1.32 84.38,1.93 87.5,2.95 90.62,3.23 93.75,3.34 96.88,3.45 100.0,3.73"/></svg>
@@ -45,7 +46,7 @@
       </header>
 
       <div class="hero-copy">
-        <h1 class="title display">
+        <h1 class="title display" data-move="tumble">
           <span class="ln">Every price</span>
           <span class="ln">draws a line.</span>
         </h1>
@@ -92,8 +93,8 @@
     <section class="fit" id="fit">
       <div class="fit-grid">
         <h2 class="head cross">
-          <span class="cross-l" data-shift data-x="-300">Some pay for too much.</span>
-          <span class="cross-l" data-shift data-x="300">Some have outgrown it.</span>
+          <span class="cross-l" data-shift data-x="-300">Some pay for <span class="act" data-shift data-s="-0.34">too much.</span></span>
+          <span class="cross-l" data-shift data-x="300">Some have <span class="act" data-shift data-s="0.34">outgrown it.</span></span>
         </h2>
         <p class="statement">On every plan some customers pay for more than they use and quietly cancel. Others cost more to serve than they pay.</p>
         <div class="fit-draw" aria-hidden="true">
@@ -107,8 +108,8 @@
     <section class="open open-y" data-open aria-label="Limen finds both">
       <div class="open-pin">
         <!-- The same crowd is drawn on both fields, so each person changes ink as the light field passes over. -->
-        <div class="open-a"><p class="display">Neither one tells you.</p><div class="cast" aria-hidden="true"></div></div>
-        <div class="open-b"><h2 class="display">Limen finds both.</h2><div class="cast" aria-hidden="true"></div></div>
+        <div class="open-a"><p class="display" data-move="part">Neither one tells you.</p><div class="cast" aria-hidden="true"></div></div>
+        <div class="open-b"><h2 class="display" data-move="meet">Limen finds both.</h2><div class="cast" aria-hidden="true"></div></div>
         <svg class="hd edge edge-1" data-draw="edge" data-seed="2" viewBox="0 0 1200 16" preserveAspectRatio="none" aria-hidden="true"></svg>
         <svg class="hd edge edge-2" data-draw="edge" data-seed="6" viewBox="0 0 1200 16" preserveAspectRatio="none" aria-hidden="true"></svg>
       </div>
@@ -116,7 +117,7 @@
 
     <!-- How it works: the stages as one bar, sized by how long each takes. -->
     <section class="how" id="how">
-      <h2 class="display">One click a month</h2>
+      <h2 class="display rv" data-move="click">One click a month</h2>
       <div class="bar-wrap">
         <div class="bar" data-ui data-gather="0.62">
           <div class="stage" style="--g:1;--c:var(--yellow);--ink:var(--night);--i:0">
@@ -148,8 +149,8 @@
     <!-- The line opens again: a slanted field that widens from the middle until it fills the screen. -->
     <section class="open open-x" data-open aria-label="Now move the line">
       <div class="open-pin">
-        <div class="open-a"><p class="display">Every price draws a line.</p></div>
-        <div class="open-b"><h2 class="display">Now move it.</h2></div>
+        <div class="open-a"><p class="display" data-move="slant">Every price draws a line.</p></div>
+        <div class="open-b"><h2 class="display" data-move="carry">Now move it.</h2></div>
         <svg class="hd edge edge-1" data-draw="edge-slant" data-seed="12" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
         <svg class="hd edge edge-2" data-draw="edge-slant" data-seed="16" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
       </div>
@@ -180,7 +181,7 @@
         </div>
 
         <div class="readout">
-          <h2 class="head" id="lineTitle" aria-live="polite">$29 leaves 19 out</h2>
+          <h2 class="head" id="lineTitle" aria-live="polite" aria-atomic="true">$29 leaves 19 out</h2>
           <p class="line-sub" id="lineSub">5 stay. Together they would pay $145 a month.</p>
           <p class="line-desc">These are invented people who cancelled or let a trial end. Each one said the most they would pay. Drag the line, or use the slider, and count who lands on the wrong side.</p>
         </div>
@@ -196,7 +197,7 @@
     <section class="more" id="more" data-gather="0.9">
       <div class="board">
         <div class="tile tile-head">
-          <h2 class="head">A chatbot reads once</h2>
+          <h2 class="head rv" data-move="flip">A chatbot reads once</h2>
           <p>Hand a chatbot a spreadsheet and it can read it one time. Limen keeps going. The figures in these tiles are samples.</p>
         </div>
 
@@ -249,7 +250,7 @@
         <div class="ruler-at"><div class="ruler-run" data-shift data-vw="-44"></div></div>
       </div>
       <form class="ask-form" id="askForm" action="#line">
-        <h2 class="display">Set my price at <span class="blank"><input id="askPrice" type="text" inputmode="numeric" autocomplete="off" aria-label="Your monthly price in dollars" placeholder="$29" maxlength="4"><svg class="hd rv" data-draw="ring" data-seed="38" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"></svg></span><br>and <button type="submit" class="ask-btn">show me.</button></h2>
+        <h2 class="display rv" data-move="set">Set my price at <span class="blank"><input id="askPrice" type="text" inputmode="numeric" autocomplete="off" aria-label="Your monthly price in dollars" placeholder="$29" maxlength="4"><svg class="hd rv" data-draw="ring" data-seed="38" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"></svg></span><br>and <button type="submit" class="ask-btn">show me.</button></h2>
         <p class="ask-note" id="askNote" aria-live="polite">It checks your price against the sample crowd from earlier. Nothing is sent anywhere.</p>
       </form>
     </section>

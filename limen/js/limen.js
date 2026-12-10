@@ -403,7 +403,25 @@
     showOnRuler(p);
     ui.range.value = p;
     ui.range.setAttribute("aria-valuetext", `$${p} a month, ${out} left out`);
-    ui.title.textContent = `$${p} leaves ${out} out`;
+    // The two numbers in the title tick over like a counter: from below when they rise, from above when they fall.
+    if (!ui.nums) {
+      ui.title.innerHTML = '$<span class="num"></span> leaves <span class="num"></span> out';
+      ui.nums = $$(".num", ui.title);
+      ui.was = [null, null];
+    }
+    [p, out].forEach((now, i) => {
+      if (ui.was[i] === now) return;
+      const num = ui.nums[i];
+      num.textContent = now;
+      if (ui.was[i] !== null && !still && typeof num.animate === "function") {
+        const from = now > ui.was[i] ? "0.32em" : "-0.32em";
+        num.animate(
+          [{ transform: "translate3d(0, " + from + ", 0)", opacity: 0.25 }, { transform: "none", opacity: 1 }],
+          { duration: 240, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+        );
+      }
+      ui.was[i] = now;
+    });
     if (stay === 0) ui.sub.textContent = "Nobody stays at this price.";
     else if (stay === 1) ui.sub.textContent = `1 stays, and would pay $${p} a month.`;
     else ui.sub.textContent = `${stay} stay. Together they would pay $${stay * p} a month.`;
@@ -606,6 +624,62 @@
   buildCast();
   buildRuler();
   wirePrice();
+
+  // ---------- Big text, in pieces ----------
+  // A headline marked data-move is cut into words, or into letters where its move needs them, so the stylesheet
+  // can move each piece. Inputs, buttons and drawings inside a headline are left as they are.
+  const crooked = [[-0.26, -5], [-0.1, 4], [-0.3, 4], [-0.16, -6], [-0.22, -4]];
+  for (const el of $$("[data-move]")) {
+    const letters = el.dataset.move === "meet";
+    const say = el.textContent.replace(/\s+/g, " ").trim();
+    let words = 0;
+    let chars = 0;
+    const cut = (node) => {
+      for (const child of [...node.childNodes]) {
+        if (child.nodeType === 1) { if (!child.matches("input, button, svg, br, .blank")) cut(child); continue; }
+        if (child.nodeType !== 3 || !child.nodeValue.trim()) continue;
+        const run = document.createDocumentFragment();
+        for (const part of child.nodeValue.split(/(\s+)/)) {
+          if (!part) continue;
+          if (!part.trim()) { run.append(" "); continue; }
+          const w = document.createElement("span");
+          w.className = "w";
+          w.style.setProperty("--i", words);
+          w.style.setProperty("--sd", words % 2 ? 1 : -1);
+          if (el.dataset.move === "tumble") {
+            const [dy, turn] = crooked[words % crooked.length];
+            w.style.setProperty("--jy", `${dy}em`);
+            w.style.setProperty("--jr", `${turn}deg`);
+          }
+          words += 1;
+          if (letters) {
+            for (const ch of part) {
+              const cEl = document.createElement("span");
+              cEl.className = "c";
+              cEl.style.setProperty("--i", chars);
+              cEl.style.setProperty("--sd", chars % 2 ? 1 : -1);
+              cEl.textContent = ch;
+              chars += 1;
+              w.append(cEl);
+            }
+          } else w.textContent = part;
+          run.append(w);
+        }
+        child.replaceWith(run);
+      }
+    };
+    cut(el);
+    el.style.setProperty("--n", letters ? chars : words);
+    // Letter by letter would be spelled out by a screen reader, so the sentence is given whole instead.
+    if (letters) {
+      const hide = document.createElement("span");
+      hide.setAttribute("aria-hidden", "true");
+      hide.append(...el.childNodes);
+      el.append(hide);
+      el.setAttribute("aria-label", say);
+    }
+  }
+
   root.classList.add("fx");
 
   // ---------- The hand-off from the loader ----------
