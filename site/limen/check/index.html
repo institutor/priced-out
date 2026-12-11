@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Limen free check: who does each plan not fit?</title>
+  <meta name="description" content="A working prototype of the Limen free check. Bring a billing file and see which customers each plan doesn't fit. It runs in your browser and uploads nothing.">
+  <meta name="theme-color" content="#171d06">
+  <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="check.css">
+</head>
+<body>
+
+  <header class="top">
+    <a class="home" href="../" aria-label="Limen, back to the main page">
+      <svg class="logo" viewBox="0 0 32 32" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="8" width="5" height="24"/><rect x="6" y="0" width="3" height="32"/><rect x="10" y="12" width="8" height="20"/><rect x="19" y="4" width="6" height="28"/><rect x="26" y="10" width="6" height="22"/></svg>
+      <span>Limen</span>
+    </a>
+    <p class="tag">Free check, working prototype</p>
+  </header>
+
+  <main>
+
+    <!-- 1. Bring the records. -->
+    <section class="bring" id="bring">
+      <div class="in">
+        <h1>Who does each plan not fit?</h1>
+        <p class="lead">Bring a billing file. The check runs in this browser tab, and the file is not uploaded anywhere.</p>
+        <div class="actions">
+          <button class="btn" id="useSample" type="button">Try the sample company</button>
+          <input class="sr" id="file" type="file" accept=".csv,text/csv">
+          <label class="btn btn-second" for="file">Choose a CSV file</label>
+        </div>
+        <p class="fine">The file needs one row per customer and five columns: customer, plan, price, included, used. <button class="link" id="getSample" type="button">Download a sample file</button> to see the shape.</p>
+
+        <div class="map" id="map" hidden>
+          <p class="map-title">Which column is which?</p>
+          <div class="map-grid" id="mapGrid"></div>
+        </div>
+        <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- 2. The check. -->
+    <section class="check light" id="check" hidden>
+      <div class="in">
+        <p class="source" id="source"></p>
+        <h2 id="checkTitle"></h2>
+        <p class="sub" id="checkSub"></p>
+
+        <div class="knobs">
+          <label class="knob">
+            <span>Pays for too much when they use less than <output id="lowOut">40%</output> of the plan</span>
+            <input type="range" id="low" min="10" max="70" step="5" value="40">
+          </label>
+          <label class="knob">
+            <span>Has outgrown it when they use more than <output id="highOut">100%</output> of the plan</span>
+            <input type="range" id="high" min="100" max="200" step="10" value="100">
+          </label>
+        </div>
+
+        <!-- The key to the strips below. A narrow field cannot hold its own name, so the names stand here. -->
+        <ul class="key" aria-hidden="true">
+          <li class="key-light">Pays for too much</li>
+          <li class="key-fits">Fits</li>
+          <li class="key-heavy">Has outgrown it</li>
+        </ul>
+
+        <div id="plans"></div>
+        <ul class="gaps" id="gaps"></ul>
+      </div>
+    </section>
+
+    <!-- 3. This month's offers, and the forecast sealed before they go out. -->
+    <section class="batch light" id="batch" hidden>
+      <div class="in">
+        <h2>This month&rsquo;s offers</h2>
+        <p class="sub" id="batchSub"></p>
+
+        <div id="batchBody">
+          <div class="knobs">
+            <label class="knob">
+              <span>Leave <output id="leftOut">20%</output> alone, to compare against</span>
+              <input type="range" id="left" min="0" max="50" step="5" value="20">
+            </label>
+            <label class="knob">
+              <span>Your guess: <output id="acceptOut">35%</output> accept their offer</span>
+              <input type="range" id="accept" min="5" max="90" step="5" value="35">
+            </label>
+          </div>
+
+          <div class="tablewrap" tabindex="0" role="region" aria-label="This month's offers, one row per customer">
+            <table>
+              <thead><tr><th scope="col">Customer</th><th scope="col">Uses</th><th scope="col">Now</th><th scope="col">Offer</th><th scope="col">Bill change</th><th scope="col">Group</th></tr></thead>
+              <tbody id="offers"></tbody>
+            </table>
+          </div>
+
+          <div class="seal">
+            <p class="seal-label">Forecast, before any offer goes out</p>
+            <p class="seal-line" id="forecast"></p>
+            <p class="seal-note">The share who accept is your guess for now. Limen has no history with your customers yet, so the real bills have to correct it.</p>
+            <button class="btn btn-ink" id="sealBtn" type="button">Seal the forecast and approve</button>
+            <div class="sealed" id="sealed" hidden>
+              <p class="sealed-line" id="sealedLine"></p>
+              <p class="sealed-print" id="sealedPrint"></p>
+              <p class="seal-note">Nothing was sent to any customer. In this prototype, approving stops here.</p>
+              <div class="actions">
+                <button class="btn btn-ink" id="getBatch" type="button">Download the batch</button>
+                <button class="btn btn-ink" id="getSeal" type="button">Download the sealed forecast</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. A month later. -->
+    <section class="score" id="score">
+      <div class="in">
+        <h2>A month later, the bills score it</h2>
+        <p class="sub" id="scoreSub">Seal a forecast above first, or load one you sealed earlier. Then bring next month&rsquo;s file and Limen checks its own forecast against it.</p>
+        <div class="actions">
+          <button class="btn" id="useNext" type="button" hidden>Use the sample&rsquo;s next month</button>
+          <input class="sr" id="nextFile" type="file" accept=".csv,text/csv">
+          <label class="btn btn-second" for="nextFile" id="nextLabel" hidden>Choose next month&rsquo;s CSV</label>
+          <input class="sr" id="sealFile" type="file" accept=".json,application/json">
+          <label class="btn btn-second" for="sealFile">Load a sealed forecast</label>
+        </div>
+        <p class="msg" id="scoreMsg" role="status" aria-live="polite"></p>
+
+        <div class="result" id="result" hidden>
+          <div class="pairs">
+            <div class="pair"><b id="saidAccept"></b><span>forecast to accept</span></div>
+            <div class="pair"><b id="didAccept"></b><span>accepted, by the bills</span></div>
+            <div class="pair"><b id="saidMoney"></b><span>forecast change in monthly bills</span></div>
+            <div class="pair"><b id="didMoney"></b><span>real change in monthly bills</span></div>
+          </div>
+          <p class="result-line" id="stayLine"></p>
+          <p class="result-note" id="detailLine"></p>
+          <p class="result-note" id="cautionLine"></p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <div class="in">
+      <p>This is an early prototype. It follows fixed rules and no AI model is connected yet. It does not connect to a billing tool: you bring a file. The sample company is invented, and so is its next month.</p>
+      <p><a href="../">Back to the Limen page</a></p>
+    </div>
+  </footer>
+
+  <script type="module" src="check.js"></script>
+</body>
+</html>

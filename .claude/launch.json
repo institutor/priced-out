@@ -10,7 +10,7 @@
     {
       "name": "limen",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["scripts/serve.mjs", "limen", "4174"],
+      "runtimeArgs": ["scripts/serve.mjs", "site/limen", "4174"],
       "port": 4174
     }
   ]

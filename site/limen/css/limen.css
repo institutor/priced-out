@@ -523,6 +523,10 @@ body::after {
 .clauses { display: flex; gap: 6px; margin-top: 20px; }
 .clauses li { flex: var(--g) 1 0; min-width: 14%; padding-right: 22px; line-height: 1.45; }
 .clauses span { display: block; max-width: 21ch; }
+/* The way into the working check: one button under the first clause. On the light field it is the dark tab. */
+.how-go { margin-top: clamp(48px, 8vh, 88px); }
+.how-go .btn { background: var(--night); color: var(--bone); }
+.how-go .btn:hover, .how-go .btn:focus-visible { background: var(--olive); color: var(--bone); }
 
 /* ---------- The live thing ---------- */
 
